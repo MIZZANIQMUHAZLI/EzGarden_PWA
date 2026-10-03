@@ -2,12 +2,13 @@ databases:
   - name: ezgarden-db
     databaseName: ezgarden
     user: ezgarden
-
+    plan: free
 
 services:
   - type: web
     name: ezgarden
     runtime: python
+    plan: free
 
     buildCommand: "./build.sh"
 
