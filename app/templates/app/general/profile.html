@@ -1,0 +1,886 @@
+{% extends "app/base/base.html" %}
+
+{% block title %}
+Profile | EzGarden
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+    .profile-page {
+        width: 100%;
+        max-width: 650px;
+
+        margin: auto;
+
+        padding: 40px 20px;
+    }
+
+    .profile-card {
+        background: white;
+
+        padding: 30px;
+
+        border-radius: 22px;
+
+        border: 1px solid #e7ecf1;
+
+        margin-bottom: 20px;
+    }
+
+    .profile-icon {
+        width: 75px;
+        height: 75px;
+
+        background: #e6faf3;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 34px;
+
+        margin-bottom: 18px;
+    }
+
+    .owner-name {
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .info {
+        margin-top: 8px;
+
+        color: #7e8ca0;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 800;
+
+        margin-bottom: 15px;
+    }
+
+    .cohost {
+        padding: 14px;
+
+        background: #f6f8fa;
+
+        border-radius: 10px;
+
+        margin-bottom: 10px;
+    }
+
+    .garden-invite {
+        margin-top: 18px;
+        margin-bottom: 20px;
+    }
+
+    .invite-button {
+        width: 100%;
+
+        padding: 14px;
+
+        border: none;
+        border-radius: 10px;
+
+        background: #08a875;
+        color: white;
+
+        font-weight: 800;
+
+        margin-top: 12px;
+
+        cursor: pointer;
+    }
+
+    .invite-button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .invite-link {
+        margin-top: 15px;
+
+        padding: 16px;
+
+        background: #f2f5f8;
+
+        border-radius: 12px;
+
+        display: none;
+    }
+
+    .invite-success {
+        font-weight: 800;
+
+        color: #078d64;
+
+        margin-bottom: 12px;
+    }
+
+    .invite-url {
+        display: block;
+
+        width: 100%;
+
+        padding: 12px;
+
+        background: white;
+
+        border: 1px solid #dfe5eb;
+        border-radius: 9px;
+
+        color: #087b59;
+
+        word-break: break-all;
+
+        text-decoration: underline;
+
+        margin-bottom: 13px;
+
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .share-button {
+        width: 100%;
+
+        padding: 13px;
+
+        border: none;
+        border-radius: 9px;
+
+        background: #08a875;
+        color: white;
+
+        font-weight: 800;
+
+        margin-bottom: 10px;
+
+        cursor: pointer;
+    }
+
+    .invite-actions {
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 10px;
+    }
+
+    .copy-button,
+    .open-button {
+        width: 100%;
+
+        padding: 12px;
+
+        border-radius: 9px;
+
+        font-weight: 700;
+
+        cursor: pointer;
+    }
+
+    .copy-button {
+        border: 1px solid #08a875;
+
+        background: white;
+
+        color: #078d64;
+    }
+
+    .open-button {
+        border: 1px solid #d6dde5;
+
+        background: white;
+
+        color: #243247;
+    }
+
+    .copy-message {
+        display: none;
+
+        margin-top: 10px;
+
+        text-align: center;
+
+        color: #078d64;
+
+        font-size: 13px;
+
+        font-weight: 700;
+    }
+
+    .logout-button {
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+
+        padding: 15px;
+
+        background: #fff0f0;
+
+        color: #c62929;
+
+        border-radius: 11px;
+
+        font-weight: 800;
+
+        text-decoration: none;
+    }
+
+    @media (max-width: 420px) {
+
+        .invite-actions {
+            grid-template-columns: 1fr;
+        }
+
+    }
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="profile-page">
+
+    <!-- ============================================== -->
+    <!-- USER PROFILE -->
+    <!-- ============================================== -->
+
+    <div class="profile-card">
+
+        <div class="profile-icon">
+            👤
+        </div>
+
+        <div class="owner-name">
+
+            {{ request.user.first_name }}
+            {{ request.user.last_name }}
+
+        </div>
+
+        <div class="info">
+            {{ request.user.email }}
+        </div>
+
+        <div class="info">
+            {{ profile_data.phone_number }}
+        </div>
+
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- CO-HOST -->
+    <!-- ============================================== -->
+
+    <div class="profile-card">
+
+        <div class="section-title">
+            Co-Host
+        </div>
+
+
+        {% if cohosts %}
+
+            {% for cohost in cohosts %}
+
+                <div class="cohost">
+
+                    <strong>
+
+                        {{ cohost.user.first_name }}
+                        {{ cohost.user.last_name }}
+
+                    </strong>
+
+                    <br>
+
+                    {{ cohost.user.email }}
+
+                    <br>
+
+                    Garden:
+                    {{ cohost.garden.name }}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>
+                No co-host has been added yet.
+            </p>
+
+        {% endif %}
+
+
+        <!-- ========================================== -->
+        <!-- INVITATIONS FOR EACH OWNED GARDEN -->
+        <!-- ========================================== -->
+
+        {% for garden in owned_gardens %}
+
+            <div
+                class="garden-invite"
+                data-garden-name="{{ garden.name|escape }}"
+            >
+
+                <button
+                    type="button"
+                    class="invite-button"
+                    onclick="
+                        createInvite(
+                            '{{ garden.garden_code|escapejs }}',
+                            '{{ garden.name|escapejs }}',
+                            this
+                        )
+                    "
+                >
+
+                    ADD CO-HOST —
+                    {{ garden.name }}
+
+                </button>
+
+
+                <div class="invite-link">
+
+                    <div class="invite-success">
+                        ✓ Invitation created successfully
+                    </div>
+
+
+                    <a
+                        class="invite-url"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                    </a>
+
+
+                    <button
+                        type="button"
+                        class="share-button"
+                        onclick="shareInvitation(this)"
+                    >
+                        📤 SHARE INVITATION
+                    </button>
+
+
+                    <div class="invite-actions">
+
+                        <button
+                            type="button"
+                            class="copy-button"
+                            onclick="copyInvitation(this)"
+                        >
+                            📋 COPY LINK
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="open-button"
+                            onclick="openInvitation(this)"
+                        >
+                            🔗 OPEN LINK
+                        </button>
+
+                    </div>
+
+
+                    <div class="copy-message">
+                        ✓ Link copied
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                Add a garden before creating
+                a co-host invitation.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- LOGOUT -->
+    <!-- ============================================== -->
+
+    <a
+        href="{% url 'logout' %}"
+        class="logout-button"
+    >
+        LOGOUT
+    </a>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    // ========================================================
+    // GET CSRF COOKIE
+    // ========================================================
+
+    function getCookie(name) {
+
+        let value = null;
+
+        if (
+            document.cookie &&
+            document.cookie !== ""
+        ) {
+
+            const cookies =
+                document.cookie.split(";");
+
+            for (let cookie of cookies) {
+
+                cookie =
+                    cookie.trim();
+
+                if (
+                    cookie.startsWith(
+                        name + "="
+                    )
+                ) {
+
+                    value =
+                        decodeURIComponent(
+                            cookie.substring(
+                                name.length + 1
+                            )
+                        );
+
+                    break;
+                }
+            }
+        }
+
+        return value;
+    }
+
+
+    // ========================================================
+    // CREATE INVITATION
+    // ========================================================
+
+    async function createInvite(
+        gardenCode,
+        gardenName,
+        button
+    ) {
+
+        const originalText =
+            button.innerText;
+
+        button.disabled = true;
+
+        button.innerText =
+            "CREATING INVITATION...";
+
+        try {
+
+            const response =
+                await fetch(
+                    `/garden/${gardenCode}/invite/`,
+                    {
+                        method: "POST",
+
+                        headers: {
+
+                            "X-CSRFToken":
+                                getCookie(
+                                    "csrftoken"
+                                ),
+
+                            "X-Requested-With":
+                                "XMLHttpRequest"
+                        }
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                alert(
+                    data.message ||
+                    "Unable to create invitation."
+                );
+
+                return;
+            }
+
+
+            const container =
+                button.closest(
+                    ".garden-invite"
+                );
+
+
+            const linkBox =
+                container.querySelector(
+                    ".invite-link"
+                );
+
+
+            const link =
+                container.querySelector(
+                    ".invite-url"
+                );
+
+
+            // Store information inside the box
+            // so Share / Copy / Open can use it.
+
+            linkBox.dataset.inviteUrl =
+                data.invite_url;
+
+            linkBox.dataset.gardenName =
+                gardenName;
+
+
+            // Make URL a real clickable hyperlink.
+
+            link.href =
+                data.invite_url;
+
+            link.textContent =
+                data.invite_url;
+
+
+            linkBox.style.display =
+                "block";
+
+
+            button.innerText =
+                "CREATE NEW INVITATION";
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Unable to generate co-host invitation."
+            );
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+            if (
+                button.innerText ===
+                "CREATING INVITATION..."
+            ) {
+
+                button.innerText =
+                    originalText;
+            }
+
+        }
+
+    }
+
+
+    // ========================================================
+    // SHARE INVITATION
+    // iPhone / Android native share sheet
+    // ========================================================
+
+    async function shareInvitation(button) {
+
+        const linkBox =
+            button.closest(
+                ".invite-link"
+            );
+
+
+        const inviteUrl =
+            linkBox.dataset.inviteUrl;
+
+
+        const gardenName =
+            linkBox.dataset.gardenName ||
+            "EzGarden";
+
+
+        if (!inviteUrl) {
+
+            alert(
+                "Please create an invitation first."
+            );
+
+            return;
+        }
+
+
+        const shareText =
+            `You've been invited to become a co-host of my EzGarden.\n\n` +
+            `Garden: ${gardenName}\n\n` +
+            `Open this invitation to join:\n${inviteUrl}`;
+
+
+        // ----------------------------------------------------
+        // NATIVE SHARE
+        // Works particularly well on iPhone Safari/PWA.
+        // ----------------------------------------------------
+
+        if (navigator.share) {
+
+            try {
+
+                await navigator.share({
+                    title:
+                        "EzGarden Co-Host Invitation",
+
+                    text:
+                        shareText
+                });
+
+                return;
+
+            }
+
+            catch (error) {
+
+                // If the user cancelled sharing,
+                // simply stop.
+
+                if (
+                    error.name ===
+                    "AbortError"
+                ) {
+
+                    return;
+                }
+
+                console.error(
+                    "Native share failed:",
+                    error
+                );
+            }
+        }
+
+
+        // ----------------------------------------------------
+        // WHATSAPP FALLBACK
+        // ----------------------------------------------------
+
+        const whatsappUrl =
+            "https://wa.me/?text=" +
+            encodeURIComponent(
+                shareText
+            );
+
+
+        window.location.href =
+            whatsappUrl;
+
+    }
+
+
+    // ========================================================
+    // COPY INVITATION
+    // ========================================================
+
+    async function copyInvitation(button) {
+
+        const linkBox =
+            button.closest(
+                ".invite-link"
+            );
+
+
+        const inviteUrl =
+            linkBox.dataset.inviteUrl;
+
+
+        if (!inviteUrl) {
+
+            alert(
+                "Please create an invitation first."
+            );
+
+            return;
+        }
+
+
+        try {
+
+            // Modern browser clipboard
+
+            await navigator.clipboard.writeText(
+                inviteUrl
+            );
+
+
+            showCopiedMessage(
+                linkBox
+            );
+
+        }
+
+        catch (error) {
+
+            // ------------------------------------------------
+            // FALLBACK FOR SOME iPhone/browser situations
+            // ------------------------------------------------
+
+            const textArea =
+                document.createElement(
+                    "textarea"
+                );
+
+
+            textArea.value =
+                inviteUrl;
+
+
+            textArea.style.position =
+                "fixed";
+
+            textArea.style.left =
+                "-9999px";
+
+
+            document.body.appendChild(
+                textArea
+            );
+
+
+            textArea.focus();
+
+            textArea.select();
+
+
+            try {
+
+                document.execCommand(
+                    "copy"
+                );
+
+
+                showCopiedMessage(
+                    linkBox
+                );
+
+            }
+
+            catch (copyError) {
+
+                alert(
+                    "Unable to copy automatically. " +
+                    "Please press and hold the link to copy it."
+                );
+
+            }
+
+
+            document.body.removeChild(
+                textArea
+            );
+
+        }
+
+    }
+
+
+    // ========================================================
+    // COPIED MESSAGE
+    // ========================================================
+
+    function showCopiedMessage(
+        linkBox
+    ) {
+
+        const message =
+            linkBox.querySelector(
+                ".copy-message"
+            );
+
+
+        message.style.display =
+            "block";
+
+
+        setTimeout(
+            function () {
+
+                message.style.display =
+                    "none";
+
+            },
+            2000
+        );
+
+    }
+
+
+    // ========================================================
+    // OPEN INVITATION
+    // ========================================================
+
+    function openInvitation(button) {
+
+        const linkBox =
+            button.closest(
+                ".invite-link"
+            );
+
+
+        const inviteUrl =
+            linkBox.dataset.inviteUrl;
+
+
+        if (!inviteUrl) {
+
+            alert(
+                "Please create an invitation first."
+            );
+
+            return;
+        }
+
+
+        window.open(
+            inviteUrl,
+            "_blank"
+        );
+
+    }
+
+</script>
+
+{% endblock %}

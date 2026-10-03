@@ -1,0 +1,36 @@
+# ============================================================
+# EzGarden - Git Ignore
+# ============================================================
+
+# Virtual Environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment Variables / Secrets
+.env
+.env.*
+
+# Django
+staticfiles/
+*.log
+
+# Database
+*.sqlite3
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# macOS
+.DS_Store

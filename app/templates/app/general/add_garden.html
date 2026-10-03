@@ -1,0 +1,273 @@
+{% extends "app/base/base.html" %}
+
+{% block title %}
+Add Garden | EzGarden
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    .form-page {
+        max-width: 650px;
+        margin: auto;
+        padding: 45px 20px;
+    }
+
+    .form-card {
+        background: white;
+        padding: 35px;
+        border-radius: 22px;
+        border: 1px solid #e7ecf1;
+    }
+
+    .form-card h1 {
+        margin-bottom: 7px;
+    }
+
+    .description {
+        color: #8b98ad;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    input,
+    select {
+        width: 100%;
+        height: 52px;
+        padding: 0 14px;
+        border: 1px solid #d7dfe7;
+        border-radius: 10px;
+        background: white;
+        box-sizing: border-box;
+    }
+
+    .section-title {
+        margin-top: 30px;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .save-button {
+        width: 100%;
+        height: 54px;
+        border: none;
+        border-radius: 10px;
+        background: #08a875;
+        color: white;
+        font-size: 16px;
+        font-weight: 800;
+        margin-top: 15px;
+        cursor: pointer;
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="form-page">
+
+    <div class="form-card">
+
+        <h1>Add Garden</h1>
+
+        <p class="description">
+            Register a new EzGarden system.
+        </p>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- GARDEN NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Garden Name
+                </label>
+
+                <input
+                    type="text"
+                    name="garden_name"
+                    placeholder="Example: Grape Garden"
+                    required
+                >
+
+            </div>
+
+
+            <!-- GARDEN CODE -->
+
+            <div class="form-group">
+
+                <label>
+                    Garden Code
+                </label>
+
+                <input
+                    type="text"
+                    name="garden_code"
+                    placeholder="Example: GARDEN001"
+                    required
+                >
+
+            </div>
+
+
+            <!-- IRRIGATION -->
+
+            <h3 class="section-title">
+                Irrigation Settings
+            </h3>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Time
+                </label>
+
+                <input
+                    type="time"
+                    name="irrigation_time"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Frequency
+                </label>
+
+                <select
+                    name="irrigation_frequency"
+                    required
+                >
+
+                    <option value="daily">
+                        Daily
+                    </option>
+
+                    <option value="3_days">
+                        3 Days
+                    </option>
+
+                    <option value="5_days">
+                        5 Days
+                    </option>
+
+                    <option value="weekly">
+                        Weekly
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- FERTILISATION -->
+
+            <h3 class="section-title">
+                Fertilisation Settings
+            </h3>
+
+
+            <!-- NEW DATE FIELD -->
+
+            <div class="form-group">
+
+                <label>
+                    Set Date
+                </label>
+
+                <input
+                    type="date"
+                    name="fertiliser_date"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Time
+                </label>
+
+                <input
+                    type="time"
+                    name="fertiliser_time"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Frequency
+                </label>
+
+                <select
+                    name="fertiliser_frequency"
+                    required
+                >
+
+                    <option value="monthly">
+                        Monthly
+                    </option>
+
+                    <option value="3_months">
+                        3 Months
+                    </option>
+
+                    <option value="6_months">
+                        6 Months
+                    </option>
+
+                    <option value="annually">
+                        Annually
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="save-button"
+            >
+                ADD GARDEN
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends "app/base/base.html" %}
+
+{% block title %}
+Edit Garden | EzGarden
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    .form-page {
+        max-width: 650px;
+        margin: auto;
+        padding: 45px 20px;
+    }
+
+    .form-card {
+        background: white;
+        padding: 35px;
+        border-radius: 22px;
+        border: 1px solid #e7ecf1;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+    }
+
+    input,
+    select {
+        width: 100%;
+        height: 52px;
+        padding: 0 14px;
+        border: 1px solid #d7dfe7;
+        border-radius: 10px;
+        background: white;
+        box-sizing: border-box;
+    }
+
+    .section-title {
+        margin-top: 30px;
+        margin-bottom: 18px;
+    }
+
+    .save-button {
+        width: 100%;
+        height: 54px;
+        border: none;
+        border-radius: 10px;
+        background: #08a875;
+        color: white;
+        font-weight: 800;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="form-page">
+
+    <div class="form-card">
+
+        <h1>
+            Edit {{ garden.name }}
+        </h1>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- GARDEN NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Garden Name
+                </label>
+
+                <input
+                    type="text"
+                    name="garden_name"
+                    value="{{ garden.name }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- GARDEN CODE -->
+
+            <div class="form-group">
+
+                <label>
+                    Garden Code
+                </label>
+
+                <input
+                    type="text"
+                    value="{{ garden.garden_code }}"
+                    disabled
+                >
+
+            </div>
+
+
+            <!-- IRRIGATION -->
+
+            <h3 class="section-title">
+                Irrigation
+            </h3>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Time
+                </label>
+
+                <input
+                    type="time"
+                    name="irrigation_time"
+                    value="{{ garden.irrigation_time|time:'H:i' }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Frequency
+                </label>
+
+                <select
+                    name="irrigation_frequency"
+                    required
+                >
+
+                    <option
+                        value="daily"
+                        {% if garden.irrigation_frequency == "daily" %}selected{% endif %}
+                    >
+                        Daily
+                    </option>
+
+                    <option
+                        value="3_days"
+                        {% if garden.irrigation_frequency == "3_days" %}selected{% endif %}
+                    >
+                        3 Days
+                    </option>
+
+                    <option
+                        value="5_days"
+                        {% if garden.irrigation_frequency == "5_days" %}selected{% endif %}
+                    >
+                        5 Days
+                    </option>
+
+                    <option
+                        value="weekly"
+                        {% if garden.irrigation_frequency == "weekly" %}selected{% endif %}
+                    >
+                        Weekly
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- FERTILISATION -->
+
+            <h3 class="section-title">
+                Fertilisation
+            </h3>
+
+
+            <!-- NEW DATE FIELD -->
+
+            <div class="form-group">
+
+                <label>
+                    Set Date
+                </label>
+
+                <input
+                    type="date"
+                    name="fertiliser_date"
+                    value="{{ garden.fertiliser_date|date:'Y-m-d' }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Time
+                </label>
+
+                <input
+                    type="time"
+                    name="fertiliser_time"
+                    value="{{ garden.fertiliser_time|time:'H:i' }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>
+                    Set Frequency
+                </label>
+
+                <select
+                    name="fertiliser_frequency"
+                    required
+                >
+
+                    <option
+                        value="monthly"
+                        {% if garden.fertiliser_frequency == "monthly" %}selected{% endif %}
+                    >
+                        Monthly
+                    </option>
+
+                    <option
+                        value="3_months"
+                        {% if garden.fertiliser_frequency == "3_months" %}selected{% endif %}
+                    >
+                        3 Months
+                    </option>
+
+                    <option
+                        value="6_months"
+                        {% if garden.fertiliser_frequency == "6_months" %}selected{% endif %}
+                    >
+                        6 Months
+                    </option>
+
+                    <option
+                        value="annually"
+                        {% if garden.fertiliser_frequency == "annually" %}selected{% endif %}
+                    >
+                        Annually
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="save-button"
+            >
+                SAVE CHANGES
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

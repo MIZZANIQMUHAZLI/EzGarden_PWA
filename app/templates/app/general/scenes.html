@@ -1,0 +1,1054 @@
+{% extends "app/base/base.html" %}
+
+{% block title %}
+Scenes | EzGarden
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    .scene-page {
+        max-width: 650px;
+        margin: auto;
+        padding: 35px 20px;
+    }
+
+
+    .scene-title {
+        margin-bottom: 25px;
+    }
+
+
+    .garden-name {
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+
+    .garden-code {
+        color: #8b98ad;
+        font-size: 13px;
+    }
+
+
+    /* =======================================================
+       MODE BUTTONS
+       ======================================================= */
+
+    .mode-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+
+    .mode-button {
+        height: 52px;
+        border: 1px solid #dbe2e9;
+        border-radius: 11px;
+        background: white;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+
+    .mode-button.active {
+        background: #08a875;
+        color: white;
+        border-color: #08a875;
+    }
+
+
+    /* =======================================================
+       CONTROL CARDS
+       ======================================================= */
+
+    .control-card {
+        background: white;
+        padding: 28px;
+        border-radius: 22px;
+        border: 1px solid #e7ecf1;
+        margin-bottom: 20px;
+    }
+
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+
+    .card-label {
+        color: #91a0b7;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+
+    .card-title {
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 5px;
+    }
+
+
+    .pump-status {
+        color: #8997aa;
+        font-weight: 800;
+        font-size: 17px;
+    }
+
+
+    /* =======================================================
+       IRRIGATION BUTTONS
+       ======================================================= */
+
+    .button-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+
+    .pump-button {
+        height: 52px;
+        border: none;
+        border-radius: 11px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+
+    .on-button {
+        background: #08a875;
+        color: white;
+    }
+
+
+    .off-button {
+        background: #e2e8ef;
+        color: #25344b;
+    }
+
+
+    .pump-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+
+    /* =======================================================
+       FERTILISATION SCHEDULE
+       ======================================================= */
+
+    .fertiliser-details {
+        background: #f7f9fb;
+        border-radius: 12px;
+        padding: 18px;
+        margin-top: 5px;
+    }
+
+
+    .schedule-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9edf2;
+    }
+
+
+    .schedule-row:last-of-type {
+        border-bottom: none;
+    }
+
+
+    .schedule-label {
+        color: #738197;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+
+    .schedule-value {
+        color: #17233c;
+        font-weight: 700;
+        text-align: right;
+        font-size: 14px;
+    }
+
+
+    .schedule-message {
+        margin-top: 16px;
+        padding: 14px;
+        background: #eef2f6;
+        border-radius: 10px;
+        color: #738197;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+
+    /* =======================================================
+       GARDEN SELECTOR
+       ======================================================= */
+
+    .garden-selector {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        border: 1px solid #e7ecf1;
+    }
+
+
+    .garden-selector select {
+        width: 100%;
+        height: 52px;
+        margin-top: 10px;
+        border: 1px solid #d7dfe7;
+        border-radius: 10px;
+        padding: 0 13px;
+        background: white;
+    }
+
+
+    /* =======================================================
+       MOBILE
+       ======================================================= */
+
+    @media (max-width: 500px) {
+
+        .scene-page {
+            padding: 25px 14px;
+        }
+
+        .control-card {
+            padding: 22px;
+        }
+
+        .card-title {
+            font-size: 20px;
+        }
+
+        .schedule-row {
+            gap: 10px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<div class="scene-page">
+
+
+    {% if selected %}
+
+
+        <!-- ==================================================
+             SELECTED GARDEN
+             ================================================== -->
+
+        <div class="scene-title">
+
+            <div class="garden-name">
+                {{ selected.name }}
+            </div>
+
+            <div class="garden-code">
+                {{ selected.garden_code }}
+            </div>
+
+        </div>
+
+
+
+        <!-- ==================================================
+             AUTOMATIC / MANUAL MODE
+             ================================================== -->
+
+        <div
+            class="mode-row"
+            data-code="{{ selected.garden_code }}"
+        >
+
+
+            <button
+                id="automaticButton"
+                class="
+                    mode-button
+                    {% if selected.control_mode == 'AUTO' %}
+                    active
+                    {% endif %}
+                "
+                onclick="setMode('AUTO')"
+            >
+                AUTOMATIC
+            </button>
+
+
+            <button
+                id="manualButton"
+                class="
+                    mode-button
+                    {% if selected.control_mode == 'MANUAL' %}
+                    active
+                    {% endif %}
+                "
+                onclick="setMode('MANUAL')"
+            >
+                MANUAL
+            </button>
+
+
+        </div>
+
+
+
+        <!-- ==================================================
+             IRRIGATION
+             ================================================== -->
+
+        <div class="control-card">
+
+
+            <div class="card-header">
+
+
+                <div>
+
+                    <div class="card-label">
+                        IRRIGATION
+                    </div>
+
+                    <div class="card-title">
+                        Water Pump
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="irrigationStatus"
+                    class="pump-status"
+                >
+
+                    {% if selected.irrigation_status %}
+                        ON
+                    {% else %}
+                        OFF
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+
+            <div class="button-row">
+
+
+                <button
+                    id="irrigationOn"
+                    class="pump-button on-button"
+                    onclick="irrigation(true)"
+                    {% if selected.control_mode != "MANUAL" %}
+                    disabled
+                    {% endif %}
+                >
+                    ON
+                </button>
+
+
+                <button
+                    id="irrigationOff"
+                    class="pump-button off-button"
+                    onclick="irrigation(false)"
+                    {% if selected.control_mode != "MANUAL" %}
+                    disabled
+                    {% endif %}
+                >
+                    OFF
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==================================================
+             FERTILISATION
+             ================================================== -->
+
+        <div class="control-card">
+
+
+            <div class="card-header">
+
+
+                <div>
+
+                    <div class="card-label">
+                        FERTILISATION
+                    </div>
+
+                    <div class="card-title">
+                        Fertiliser Pump
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="fertiliserStatus"
+                    class="pump-status"
+                >
+
+                    {% if selected.fertiliser_status %}
+                        ON
+                    {% else %}
+                        OFF
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- ==============================================
+                 FERTILISATION SCHEDULE DETAILS
+                 ============================================== -->
+
+            <div class="fertiliser-details">
+
+
+                <!-- DATE -->
+
+                <div class="schedule-row">
+
+                    <span class="schedule-label">
+                        Date:
+                    </span>
+
+                    <span class="schedule-value">
+
+                        {% if selected.fertiliser_date %}
+
+                            {{ selected.fertiliser_date|date:"d F Y" }}
+
+                        {% else %}
+
+                            Not Set
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+
+                <!-- TIME -->
+
+                <div class="schedule-row">
+
+                    <span class="schedule-label">
+                        Time:
+                    </span>
+
+                    <span class="schedule-value">
+
+                        {% if selected.fertiliser_time %}
+
+                            {{ selected.fertiliser_time|time:"h:i A" }}
+
+                        {% else %}
+
+                            Not Set
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+
+                <!-- FREQUENCY -->
+
+                <div class="schedule-row">
+
+                    <span class="schedule-label">
+                        Frequency:
+                    </span>
+
+                    <span class="schedule-value">
+
+                        {{ selected.get_fertiliser_frequency_display }}
+
+                    </span>
+
+                </div>
+
+
+
+                <!-- AUTOMATIC MESSAGE -->
+
+                <div class="schedule-message">
+
+                    {% if selected.fertiliser_frequency == "monthly" %}
+
+                        The fertilising will be turned on every month.
+
+                    {% elif selected.fertiliser_frequency == "3_months" %}
+
+                        The fertilising will be turned on every 3 months.
+
+                    {% elif selected.fertiliser_frequency == "6_months" %}
+
+                        The fertilising will be turned on every 6 months.
+
+                    {% elif selected.fertiliser_frequency == "annually" %}
+
+                        The fertilising will be turned on every year.
+
+                    {% else %}
+
+                        Fertilisation schedule has not been configured.
+
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==================================================
+             GARDEN SELECTOR
+             ================================================== -->
+
+        <div class="garden-selector">
+
+
+            <strong>
+                Choose Garden
+            </strong>
+
+
+            <select
+                onchange="
+                    window.location.href =
+                    '?garden=' + encodeURIComponent(this.value)
+                "
+            >
+
+
+                {% for garden in gardens %}
+
+
+                    <option
+                        value="{{ garden.garden_code }}"
+                        {% if garden.id == selected.id %}
+                        selected
+                        {% endif %}
+                    >
+                        {{ garden.name }}
+                    </option>
+
+
+                {% endfor %}
+
+
+            </select>
+
+
+        </div>
+
+
+
+    {% else %}
+
+
+        <!-- ==================================================
+             NO GARDEN
+             ================================================== -->
+
+        <div class="control-card">
+
+            <h2>
+                No Garden Added
+            </h2>
+
+            <br>
+
+            <a href="{% url 'add_garden' %}">
+                + Add Garden
+            </a>
+
+        </div>
+
+
+    {% endif %}
+
+
+</div>
+
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+
+{% if selected %}
+
+
+<script>
+
+
+    // ========================================================
+    // SELECTED GARDEN CODE
+    // ========================================================
+
+    const gardenCode =
+        "{{ selected.garden_code|escapejs }}";
+
+
+
+    // ========================================================
+    // GET CSRF COOKIE
+    // ========================================================
+
+    function getCookie(name) {
+
+        let cookieValue = null;
+
+
+        if (
+            document.cookie &&
+            document.cookie !== ""
+        ) {
+
+            const cookies =
+                document.cookie.split(";");
+
+
+            for (
+                let i = 0;
+                i < cookies.length;
+                i++
+            ) {
+
+                const cookie =
+                    cookies[i].trim();
+
+
+                if (
+                    cookie.substring(
+                        0,
+                        name.length + 1
+                    ) ===
+                    name + "="
+                ) {
+
+                    cookieValue =
+                        decodeURIComponent(
+                            cookie.substring(
+                                name.length + 1
+                            )
+                        );
+
+                    break;
+
+                }
+
+            }
+
+        }
+
+
+        return cookieValue;
+
+    }
+
+
+
+    const csrfToken =
+        getCookie("csrftoken");
+
+
+
+    // ========================================================
+    // SET AUTOMATIC / MANUAL MODE
+    // ========================================================
+
+    async function setMode(mode) {
+
+
+        try {
+
+
+            const response =
+                await fetch(
+
+                    `/api/garden/${gardenCode}/mode/`,
+
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json",
+
+                            "X-CSRFToken":
+                                csrfToken
+
+                        },
+
+                        body: JSON.stringify({
+
+                            mode: mode
+
+                        })
+
+                    }
+
+                );
+
+
+
+            const data =
+                await response.json();
+
+
+
+            if (!response.ok) {
+
+                alert(
+                    data.message ||
+                    "Unable to change mode."
+                );
+
+                return;
+
+            }
+
+
+
+            const autoButton =
+                document.getElementById(
+                    "automaticButton"
+                );
+
+
+            const manualButton =
+                document.getElementById(
+                    "manualButton"
+                );
+
+
+            const onButton =
+                document.getElementById(
+                    "irrigationOn"
+                );
+
+
+            const offButton =
+                document.getElementById(
+                    "irrigationOff"
+                );
+
+
+
+            if (mode === "MANUAL") {
+
+
+                manualButton.classList.add(
+                    "active"
+                );
+
+
+                autoButton.classList.remove(
+                    "active"
+                );
+
+
+                onButton.disabled = false;
+
+                offButton.disabled = false;
+
+
+            }
+
+
+            else {
+
+
+                autoButton.classList.add(
+                    "active"
+                );
+
+
+                manualButton.classList.remove(
+                    "active"
+                );
+
+
+                onButton.disabled = true;
+
+                offButton.disabled = true;
+
+
+            }
+
+
+        }
+
+
+        catch (error) {
+
+
+            console.error(error);
+
+
+            alert(
+                "Unable to communicate with EzGarden."
+            );
+
+
+        }
+
+
+    }
+
+
+
+    // ========================================================
+    // MANUAL IRRIGATION CONTROL
+    // ========================================================
+
+    async function irrigation(turnOn) {
+
+
+        try {
+
+
+            const response =
+                await fetch(
+
+                    `/api/garden/${gardenCode}/irrigation/`,
+
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json",
+
+                            "X-CSRFToken":
+                                csrfToken
+
+                        },
+
+                        body: JSON.stringify({
+
+                            on: turnOn
+
+                        })
+
+                    }
+
+                );
+
+
+
+            const data =
+                await response.json();
+
+
+
+            if (!response.ok) {
+
+
+                alert(
+                    data.message ||
+                    "Unable to control irrigation."
+                );
+
+
+                return;
+
+
+            }
+
+
+            /*
+            IMPORTANT:
+
+            This changes the COMMAND that the
+            ESP32 receives.
+
+            The status displayed on the screen
+            represents the ACTUAL hardware state.
+
+            Therefore we do NOT immediately
+            change irrigationStatus here.
+
+            The ESP32 reports its actual state
+            using /api/esp32/status/.
+
+            refreshStatus() then updates the PWA.
+            */
+
+
+        }
+
+
+        catch (error) {
+
+
+            console.error(error);
+
+
+            alert(
+                "Unable to communicate with EzGarden."
+            );
+
+
+        }
+
+
+    }
+
+
+
+    // ========================================================
+    // LIVE HARDWARE STATUS
+    // ========================================================
+
+    async function refreshStatus() {
+
+
+        try {
+
+
+            const response =
+                await fetch(
+
+                    `/api/garden/${gardenCode}/status/`
+
+                );
+
+
+
+            if (!response.ok) {
+
+                return;
+
+            }
+
+
+
+            const data =
+                await response.json();
+
+
+
+            // ------------------------------------------------
+            // IRRIGATION STATUS
+            // ------------------------------------------------
+
+            document.getElementById(
+                "irrigationStatus"
+            ).textContent =
+
+                data.irrigation_status
+                ? "ON"
+                : "OFF";
+
+
+
+            // ------------------------------------------------
+            // FERTILISER STATUS
+            // ------------------------------------------------
+
+            document.getElementById(
+                "fertiliserStatus"
+            ).textContent =
+
+                data.fertiliser_status
+                ? "ON"
+                : "OFF";
+
+
+        }
+
+
+        catch (error) {
+
+
+            console.log(
+                "Status refresh failed."
+            );
+
+
+        }
+
+
+    }
+
+
+
+    // ========================================================
+    // INITIAL STATUS
+    // ========================================================
+
+    refreshStatus();
+
+
+
+    // ========================================================
+    // REFRESH EVERY 3 SECONDS
+    // ========================================================
+
+    setInterval(
+        refreshStatus,
+        3000
+    );
+
+
+</script>
+
+
+{% endif %}
+
+
+{% endblock %}
