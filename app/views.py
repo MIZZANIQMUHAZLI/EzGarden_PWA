@@ -468,6 +468,7 @@ def add_garden(request):
 
 # ============================================================
 # EDIT GARDEN
+# OWNER + CO-HOST CAN EDIT
 # ============================================================
 
 @login_required
@@ -476,10 +477,13 @@ def edit_garden(
     garden_id
 ):
 
+    # --------------------------------------------------------
+    # OWNER OR CO-HOST CAN ACCESS
+    # --------------------------------------------------------
+
     garden = get_object_or_404(
-        Garden,
-        id=garden_id,
-        owner=request.user
+        get_user_gardens(request.user),
+        id=garden_id
     )
 
     if request.method == "POST":
@@ -573,6 +577,7 @@ def edit_garden(
 
 # ============================================================
 # DELETE GARDEN
+# OWNER ONLY
 # ============================================================
 
 @login_required
@@ -667,11 +672,6 @@ def profile(request):
 
     # --------------------------------------------------------
     # CO-HOSTS ADDED TO GARDENS OWNED BY THIS USER
-    #
-    # This is for the OWNER profile.
-    # Example:
-    # Aniq owns Grape Garden
-    # Dad is his co-host
     # --------------------------------------------------------
 
     cohosts = (
@@ -686,13 +686,6 @@ def profile(request):
 
     # --------------------------------------------------------
     # GARDENS WHERE THIS USER IS A CO-HOST
-    #
-    # This is for the CO-HOST profile.
-    # Example:
-    # Dad logs in and sees:
-    # Grape Garden
-    # Role: Co-Host
-    # Owner: Aniq
     # --------------------------------------------------------
 
     cohost_memberships = (
@@ -720,6 +713,7 @@ def profile(request):
 # ============================================================
 # SET CONTROL MODE
 # AUTO / MANUAL
+# OWNER + CO-HOST
 # ============================================================
 
 @login_required
@@ -800,6 +794,7 @@ def set_control_mode(
 
 # ============================================================
 # MANUAL IRRIGATION
+# OWNER + CO-HOST
 # ============================================================
 
 @login_required
@@ -930,7 +925,6 @@ def garden_status(
             "hardware_connected":
                 garden.hardware_connected,
 
-            # Fertilisation schedule information
             "fertiliser_date": (
                 garden.fertiliser_date.isoformat()
                 if garden.fertiliser_date
@@ -1112,27 +1106,15 @@ def check_irrigation_schedule(
     Soil moisture irrigation remains independent.
     """
 
-    # --------------------------------------------------------
-    # NO IRRIGATION TIME
-    # --------------------------------------------------------
-
     if not garden.irrigation_time:
 
         return False
 
     now = timezone.localtime()
 
-    # --------------------------------------------------------
-    # GET FREQUENCY
-    # --------------------------------------------------------
-
     interval_days = get_irrigation_days(
         garden.irrigation_frequency
     )
-
-    # --------------------------------------------------------
-    # GARDEN CREATION DATE IS THE IRRIGATION ANCHOR
-    # --------------------------------------------------------
 
     created_local = timezone.localtime(
         garden.created_at
@@ -1141,10 +1123,6 @@ def check_irrigation_schedule(
     anchor_date = (
         created_local.date()
     )
-
-    # --------------------------------------------------------
-    # HOW MANY DAYS SINCE THE GARDEN WAS CREATED?
-    # --------------------------------------------------------
 
     days_since_anchor = (
         now.date()
@@ -1155,10 +1133,6 @@ def check_irrigation_schedule(
     if days_since_anchor < 0:
 
         return False
-
-    # --------------------------------------------------------
-    # FIND THE MOST RECENT VALID IRRIGATION DATE
-    # --------------------------------------------------------
 
     completed_intervals = (
         days_since_anchor
@@ -1178,10 +1152,6 @@ def check_irrigation_schedule(
         )
     )
 
-    # --------------------------------------------------------
-    # COMBINE DATE + SET TIME
-    # --------------------------------------------------------
-
     scheduled_datetime = (
         make_local_datetime(
             scheduled_date,
@@ -1193,17 +1163,9 @@ def check_irrigation_schedule(
 
         return False
 
-    # --------------------------------------------------------
-    # SCHEDULE TIME HAS NOT ARRIVED YET
-    # --------------------------------------------------------
-
     if now < scheduled_datetime:
 
         return False
-
-    # --------------------------------------------------------
-    # ALREADY TRIGGERED THIS EVENT?
-    # --------------------------------------------------------
 
     if garden.last_irrigation_run:
 
@@ -1214,10 +1176,6 @@ def check_irrigation_schedule(
         if last_run >= scheduled_datetime:
 
             return False
-
-    # --------------------------------------------------------
-    # NEW SCHEDULED IRRIGATION EVENT
-    # --------------------------------------------------------
 
     garden.last_irrigation_run = (
         now
@@ -1250,17 +1208,9 @@ def check_fertiliser_schedule(
     fertiliser pump for 30 seconds.
     """
 
-    # --------------------------------------------------------
-    # DATE REQUIRED
-    # --------------------------------------------------------
-
     if not garden.fertiliser_date:
 
         return False
-
-    # --------------------------------------------------------
-    # TIME REQUIRED
-    # --------------------------------------------------------
 
     if not garden.fertiliser_time:
 
@@ -1268,49 +1218,19 @@ def check_fertiliser_schedule(
 
     now = timezone.localtime()
 
-    # --------------------------------------------------------
-    # FREQUENCY
-    # --------------------------------------------------------
-
     interval_months = (
         get_fertiliser_months(
             garden.fertiliser_frequency
         )
     )
 
-    # --------------------------------------------------------
-    # ORIGINAL USER-SELECTED DATE
-    # --------------------------------------------------------
-
     scheduled_date = (
         garden.fertiliser_date
     )
 
-    # --------------------------------------------------------
-    # START DATE HAS NOT ARRIVED
-    # --------------------------------------------------------
-
     if scheduled_date > now.date():
 
         return False
-
-    # --------------------------------------------------------
-    # FIND MOST RECENT VALID FERTILISATION DATE
-    #
-    # Example:
-    #
-    # Starting:
-    # 15 October 2026
-    #
-    # Frequency:
-    # 3 months
-    #
-    # Schedule:
-    # 15 Oct 2026
-    # 15 Jan 2027
-    # 15 Apr 2027
-    # 15 Jul 2027
-    # --------------------------------------------------------
 
     while True:
 
@@ -1327,10 +1247,6 @@ def check_fertiliser_schedule(
             next_date
         )
 
-    # --------------------------------------------------------
-    # COMBINE DATE + TIME
-    # --------------------------------------------------------
-
     scheduled_datetime = (
         make_local_datetime(
             scheduled_date,
@@ -1342,17 +1258,9 @@ def check_fertiliser_schedule(
 
         return False
 
-    # --------------------------------------------------------
-    # NOT TIME YET
-    # --------------------------------------------------------
-
     if now < scheduled_datetime:
 
         return False
-
-    # --------------------------------------------------------
-    # ALREADY TRIGGERED?
-    # --------------------------------------------------------
 
     if garden.last_fertiliser_run:
 
@@ -1363,10 +1271,6 @@ def check_fertiliser_schedule(
         if last_run >= scheduled_datetime:
 
             return False
-
-    # --------------------------------------------------------
-    # NEW FERTILISATION EVENT
-    # --------------------------------------------------------
 
     garden.fertiliser_trigger_id += 1
 
@@ -1387,12 +1291,6 @@ def check_fertiliser_schedule(
 
 # ============================================================
 # ESP32 CONTROL API
-#
-# ESP32 CALLS:
-#
-# GET:
-# /api/esp32/control/?garden_code=GARDEN001
-#
 # ============================================================
 
 @csrf_exempt
@@ -1400,10 +1298,6 @@ def check_fertiliser_schedule(
 def esp32_control(
     request
 ):
-
-    # --------------------------------------------------------
-    # GET GARDEN CODE
-    # --------------------------------------------------------
 
     garden_code = (
         request.GET
@@ -1415,10 +1309,6 @@ def esp32_control(
         .upper()
     )
 
-    # --------------------------------------------------------
-    # GARDEN CODE REQUIRED
-    # --------------------------------------------------------
-
     if not garden_code:
 
         return JsonResponse(
@@ -1428,10 +1318,6 @@ def esp32_control(
             },
             status=400
         )
-
-    # --------------------------------------------------------
-    # FIND GARDEN
-    # --------------------------------------------------------
 
     try:
 
@@ -1449,14 +1335,7 @@ def esp32_control(
             status=404
         )
 
-    # ========================================================
-    # AUTOMATIC IRRIGATION SCHEDULE
-    # ========================================================
-
     irrigation_due = False
-
-    # Scheduled irrigation is only triggered
-    # while irrigation mode is AUTO.
 
     if garden.control_mode == "AUTO":
 
@@ -1466,29 +1345,11 @@ def esp32_control(
             )
         )
 
-    # ========================================================
-    # AUTOMATIC FERTILISATION
-    #
-    # Fertilisation is always automatic.
-    # Changing irrigation to MANUAL does NOT disable
-    # the fertilisation schedule.
-    # ========================================================
-
     check_fertiliser_schedule(
         garden
     )
 
-    # --------------------------------------------------------
-    # REFRESH DATABASE VALUES
-    #
-    # fertiliser_trigger_id may have changed.
-    # --------------------------------------------------------
-
     garden.refresh_from_db()
-
-    # ========================================================
-    # SEND CONTROL DATA TO ESP32
-    # ========================================================
 
     return JsonResponse(
         {
@@ -1501,17 +1362,9 @@ def esp32_control(
             "manual_irrigation":
                 garden.manual_irrigation,
 
-            # This becomes True for the request that
-            # discovers a new irrigation schedule.
-            #
-            # ESP32 starts its 60-second timer.
             "irrigation_schedule_due":
                 irrigation_due,
 
-            # ESP32 watches for a changed ID.
-            #
-            # Changed ID =
-            # run fertiliser for 30 seconds.
             "fertiliser_trigger_id":
                 garden.fertiliser_trigger_id,
         }
@@ -1520,19 +1373,6 @@ def esp32_control(
 
 # ============================================================
 # ESP32 STATUS API
-#
-# ESP32 SENDS:
-#
-# {
-#   "garden_code": "GARDEN001",
-#   "sensor_valid": true,
-#   "soil_moisture": 57,
-#   "raw_moisture": 2100,
-#   "irrigation_status": false,
-#   "fertiliser_status": false,
-#   "mode": "AUTO"
-# }
-#
 # ============================================================
 
 @csrf_exempt
@@ -1711,6 +1551,7 @@ def esp32_status(
 
 # ============================================================
 # CREATE CO-HOST INVITATION
+# OWNER ONLY
 # ============================================================
 
 @login_required
@@ -1803,6 +1644,7 @@ def accept_cohost(
     return redirect(
         "home"
     )
+
 
 # ============================================================
 # PWA SERVICE WORKER
