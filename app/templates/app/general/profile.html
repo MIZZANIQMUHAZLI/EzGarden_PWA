@@ -13,6 +13,7 @@ Profile | EzGarden
         max-width: 650px;
         margin: auto;
         padding: 40px 20px;
+        box-sizing: border-box;
     }
 
     .profile-card {
@@ -38,6 +39,7 @@ Profile | EzGarden
     .owner-name {
         font-size: 25px;
         font-weight: 800;
+        text-transform: uppercase;
     }
 
     .info {
@@ -51,16 +53,63 @@ Profile | EzGarden
         margin-bottom: 15px;
     }
 
+    /* ========================================================
+       CO-HOST CARD
+       ======================================================== */
+
     .cohost {
         padding: 14px;
         background: #f6f8fa;
         border-radius: 10px;
         margin-bottom: 10px;
+        line-height: 1.5;
     }
+
+    /* ========================================================
+       SHARED GARDENS
+       ======================================================== */
+
+    .shared-garden {
+        padding: 16px;
+        background: #f6f8fa;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        line-height: 1.45;
+    }
+
+    .shared-garden-name {
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .shared-garden-info {
+        margin-top: 3px;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        margin-top: 10px;
+        background: #e6faf3;
+        color: #078d64;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    /* ========================================================
+       CO-HOST INVITATION
+       ======================================================== */
 
     .garden-invite {
         margin-top: 18px;
         margin-bottom: 20px;
+    }
+
+    .garden-label {
+        font-weight: 800;
+        margin-bottom: 8px;
     }
 
     .invite-button {
@@ -73,6 +122,10 @@ Profile | EzGarden
         font-weight: 800;
         margin-top: 12px;
         cursor: pointer;
+    }
+
+    .invite-button:hover {
+        opacity: 0.92;
     }
 
     .invite-button:disabled {
@@ -158,6 +211,20 @@ Profile | EzGarden
         font-weight: 700;
     }
 
+    /* ========================================================
+       EMPTY MESSAGE
+       ======================================================== */
+
+    .empty-message {
+        color: #7e8ca0;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* ========================================================
+       LOGOUT
+       ======================================================== */
+
     .logout-button {
         display: flex;
         align-items: center;
@@ -172,7 +239,24 @@ Profile | EzGarden
         box-sizing: border-box;
     }
 
+    /* ========================================================
+       MOBILE
+       ======================================================== */
+
     @media (max-width: 420px) {
+
+        .profile-page {
+            padding: 25px 15px;
+        }
+
+        .profile-card {
+            padding: 22px;
+        }
+
+        .owner-name {
+            font-size: 21px;
+        }
+
         .invite-actions {
             grid-template-columns: 1fr;
         }
@@ -186,9 +270,9 @@ Profile | EzGarden
 
 <div class="profile-page">
 
-    <!-- ============================================== -->
+    <!-- ====================================================== -->
     <!-- USER PROFILE -->
-    <!-- ============================================== -->
+    <!-- ====================================================== -->
 
     <div class="profile-card">
 
@@ -212,15 +296,26 @@ Profile | EzGarden
     </div>
 
 
-    <!-- ============================================== -->
-    <!-- CO-HOST -->
-    <!-- ============================================== -->
+    <!-- ====================================================== -->
+    <!-- OWNER SECTION -->
+    <!--
+         Only show this section if the logged-in user owns
+         at least one garden.
+    -->
+    <!-- ====================================================== -->
+
+    {% if owned_gardens %}
 
     <div class="profile-card">
 
         <div class="section-title">
             Co-Host
         </div>
+
+
+        <!-- ================================================== -->
+        <!-- EXISTING CO-HOSTS -->
+        <!-- ================================================== -->
 
         {% if cohosts %}
 
@@ -240,18 +335,26 @@ Profile | EzGarden
                     <br>
 
                     Garden:
-                    {{ cohost.garden.name }}
+                    <strong>
+                        {{ cohost.garden.name }}
+                    </strong>
 
                 </div>
 
             {% endfor %}
 
+        {% else %}
+
+            <p class="empty-message">
+                You have not added any co-hosts yet.
+            </p>
+
         {% endif %}
 
 
-        <!-- ========================================== -->
-        <!-- INVITATIONS FOR EACH OWNED GARDEN -->
-        <!-- ========================================== -->
+        <!-- ================================================== -->
+        <!-- CREATE INVITATION FOR EACH OWNED GARDEN -->
+        <!-- ================================================== -->
 
         {% for garden in owned_gardens %}
 
@@ -263,13 +366,11 @@ Profile | EzGarden
                 <button
                     type="button"
                     class="invite-button"
-                    onclick="
-                        createInvite(
-                            '{{ garden.garden_code|escapejs }}',
-                            '{{ garden.name|escapejs }}',
-                            this
-                        )
-                    "
+                    onclick="createInvite(
+                        '{{ garden.garden_code|escapejs }}',
+                        '{{ garden.name|escapejs }}',
+                        this
+                    )"
                 >
 
                     ADD CO-HOST —
@@ -277,6 +378,10 @@ Profile | EzGarden
 
                 </button>
 
+
+                <!-- ========================================== -->
+                <!-- INVITATION RESULT -->
+                <!-- ========================================== -->
 
                 <div class="invite-link">
 
@@ -333,21 +438,120 @@ Profile | EzGarden
 
             </div>
 
-        {% empty %}
+        {% endfor %}
 
-            <p>
-                Add a garden before creating
-                a co-host invitation.
-            </p>
+    </div>
+
+    {% endif %}
+
+
+    <!-- ====================================================== -->
+    <!-- CO-HOST / SHARED GARDENS SECTION -->
+    <!--
+         This section is shown when the logged-in user is
+         a co-host of another person's garden.
+    -->
+    <!-- ====================================================== -->
+
+    {% if cohost_memberships %}
+
+    <div class="profile-card">
+
+        <div class="section-title">
+            Shared Gardens
+        </div>
+
+
+        {% for membership in cohost_memberships %}
+
+            <div class="shared-garden">
+
+                <div class="shared-garden-name">
+                    {{ membership.garden.name }}
+                </div>
+
+
+                <div class="shared-garden-info">
+
+                    Garden Code:
+                    <strong>
+                        {{ membership.garden.garden_code }}
+                    </strong>
+
+                </div>
+
+
+                <div class="shared-garden-info">
+
+                    Role:
+                    <strong>
+                        Co-Host
+                    </strong>
+
+                </div>
+
+
+                <div class="shared-garden-info">
+
+                    Owner:
+                    <strong>
+                        {{ membership.garden.owner.first_name }}
+                        {{ membership.garden.owner.last_name }}
+                    </strong>
+
+                </div>
+
+
+                <div class="shared-garden-info">
+
+                    Owner Email:
+                    {{ membership.garden.owner.email }}
+
+                </div>
+
+
+                <div class="role-badge">
+                    CO-HOST
+                </div>
+
+            </div>
 
         {% endfor %}
 
     </div>
 
+    {% endif %}
 
-    <!-- ============================================== -->
+
+    <!-- ====================================================== -->
+    <!-- USER WITH NO GARDEN -->
+    <!--
+         Only show if the user:
+         1. Owns no garden
+         2. Is not a co-host
+    -->
+    <!-- ====================================================== -->
+
+    {% if not owned_gardens and not cohost_memberships %}
+
+    <div class="profile-card">
+
+        <div class="section-title">
+            Garden
+        </div>
+
+        <p class="empty-message">
+            Add a garden to get started with EzGarden.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ====================================================== -->
     <!-- LOGOUT -->
-    <!-- ============================================== -->
+    <!-- ====================================================== -->
 
     <a
         href="{% url 'logout' %}"
@@ -409,7 +613,7 @@ Profile | EzGarden
 
 
     // ========================================================
-    // CREATE INVITATION
+    // CREATE CO-HOST INVITATION
     // ========================================================
 
     async function createInvite(
@@ -448,8 +652,22 @@ Profile | EzGarden
                 );
 
 
-            const data =
-                await response.json();
+            let data;
+
+            try {
+
+                data =
+                    await response.json();
+
+            }
+
+            catch (jsonError) {
+
+                throw new Error(
+                    "Server returned an invalid response."
+                );
+
+            }
 
 
             if (!response.ok) {
@@ -512,7 +730,10 @@ Profile | EzGarden
 
         catch (error) {
 
-            console.error(error);
+            console.error(
+                "Invitation error:",
+                error
+            );
 
             alert(
                 "Unable to generate co-host invitation."
@@ -540,7 +761,15 @@ Profile | EzGarden
 
     // ========================================================
     // SHARE INVITATION
-    // iPhone / Android native share sheet
+    //
+    // iPhone:
+    // Opens native iOS share sheet when supported.
+    //
+    // Android:
+    // Opens Android native share sheet when supported.
+    //
+    // Desktop / unsupported browser:
+    // Falls back to WhatsApp.
     // ========================================================
 
     async function shareInvitation(button) {
@@ -576,21 +805,22 @@ Profile | EzGarden
             `Open this invitation to join:\n${inviteUrl}`;
 
 
-        // ----------------------------------------------------
+        // ====================================================
         // NATIVE SHARE
-        // Works on supported iPhone / Android browsers and PWA
-        // ----------------------------------------------------
+        // ====================================================
 
         if (navigator.share) {
 
             try {
 
                 await navigator.share({
+
                     title:
                         "EzGarden Co-Host Invitation",
 
                     text:
                         shareText
+
                 });
 
                 return;
@@ -599,7 +829,8 @@ Profile | EzGarden
 
             catch (error) {
 
-                // User cancelled sharing
+                // User cancelled share sheet.
+                // Do not show an error.
 
                 if (
                     error.name ===
@@ -617,9 +848,9 @@ Profile | EzGarden
         }
 
 
-        // ----------------------------------------------------
+        // ====================================================
         // WHATSAPP FALLBACK
-        // ----------------------------------------------------
+        // ====================================================
 
         const whatsappUrl =
             "https://wa.me/?text=" +
@@ -635,7 +866,7 @@ Profile | EzGarden
 
 
     // ========================================================
-    // COPY INVITATION
+    // COPY INVITATION LINK
     // ========================================================
 
     async function copyInvitation(button) {
@@ -662,7 +893,7 @@ Profile | EzGarden
 
         try {
 
-            // Modern browser clipboard
+            // Modern clipboard API
 
             await navigator.clipboard.writeText(
                 inviteUrl
@@ -677,9 +908,9 @@ Profile | EzGarden
 
         catch (error) {
 
-            // ------------------------------------------------
-            // FALLBACK FOR SOME iPhone/browser situations
-            // ------------------------------------------------
+            // =================================================
+            // FALLBACK FOR SOME iPHONE / OLDER BROWSERS
+            // =================================================
 
             const textArea =
                 document.createElement(
@@ -696,6 +927,9 @@ Profile | EzGarden
 
             textArea.style.left =
                 "-9999px";
+
+            textArea.style.top =
+                "0";
 
 
             document.body.appendChild(
@@ -741,7 +975,7 @@ Profile | EzGarden
 
 
     // ========================================================
-    // COPIED MESSAGE
+    // SHOW "LINK COPIED" MESSAGE
     // ========================================================
 
     function showCopiedMessage(
@@ -752,6 +986,12 @@ Profile | EzGarden
             linkBox.querySelector(
                 ".copy-message"
             );
+
+
+        if (!message) {
+
+            return;
+        }
 
 
         message.style.display =
@@ -799,7 +1039,8 @@ Profile | EzGarden
 
         window.open(
             inviteUrl,
-            "_blank"
+            "_blank",
+            "noopener,noreferrer"
         );
 
     }
