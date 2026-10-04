@@ -150,4 +150,11 @@ urlpatterns = [
         name="service_worker"
     ),
 
+
+    path(
+    "debug/cohosts/",
+    views.debug_cohosts,
+    name="debug_cohosts"
+),
+
 ]

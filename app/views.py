@@ -1799,3 +1799,67 @@ def service_worker(request):
     )
 
     return response
+
+
+# ============================================================
+# TEMPORARY DATABASE DEBUG
+# DELETE THIS AFTER TESTING
+# ============================================================
+
+@login_required
+def debug_cohosts(request):
+
+    gardens = Garden.objects.all()
+
+    cohosts = GardenCoHost.objects.select_related(
+        "garden",
+        "user"
+    ).all()
+
+    invitations = CoHostInvitation.objects.select_related(
+        "garden"
+    ).all()
+
+    data = {
+        "logged_in_user": {
+            "id": request.user.id,
+            "email": request.user.email,
+            "username": request.user.username,
+        },
+
+        "gardens": [
+            {
+                "id": garden.id,
+                "name": garden.name,
+                "garden_code": garden.garden_code,
+                "owner_id": garden.owner_id,
+                "owner_email": garden.owner.email,
+            }
+            for garden in gardens
+        ],
+
+        "cohosts": [
+            {
+                "id": cohost.id,
+                "garden_id": cohost.garden_id,
+                "garden_name": cohost.garden.name,
+                "garden_code": cohost.garden.garden_code,
+                "user_id": cohost.user_id,
+                "user_email": cohost.user.email,
+            }
+            for cohost in cohosts
+        ],
+
+        "invitations": [
+            {
+                "id": invitation.id,
+                "garden_id": invitation.garden_id,
+                "garden_name": invitation.garden.name,
+                "token": str(invitation.token),
+                "used": invitation.used,
+            }
+            for invitation in invitations
+        ],
+    }
+
+    return JsonResponse(data)
