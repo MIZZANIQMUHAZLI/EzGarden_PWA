@@ -652,15 +652,57 @@ def profile(request):
         )
     )
 
-    owned_gardens = Garden.objects.filter(
-        owner=request.user
+    # --------------------------------------------------------
+    # GARDENS OWNED BY THIS USER
+    # --------------------------------------------------------
+
+    owned_gardens = (
+        Garden.objects.filter(
+            owner=request.user
+        )
+        .select_related(
+            "owner"
+        )
     )
 
-    cohosts = GardenCoHost.objects.filter(
-        garden__owner=request.user
-    ).select_related(
-        "user",
-        "garden"
+    # --------------------------------------------------------
+    # CO-HOSTS ADDED TO GARDENS OWNED BY THIS USER
+    #
+    # This is for the OWNER profile.
+    # Example:
+    # Aniq owns Grape Garden
+    # Dad is his co-host
+    # --------------------------------------------------------
+
+    cohosts = (
+        GardenCoHost.objects.filter(
+            garden__owner=request.user
+        )
+        .select_related(
+            "user",
+            "garden"
+        )
+    )
+
+    # --------------------------------------------------------
+    # GARDENS WHERE THIS USER IS A CO-HOST
+    #
+    # This is for the CO-HOST profile.
+    # Example:
+    # Dad logs in and sees:
+    # Grape Garden
+    # Role: Co-Host
+    # Owner: Aniq
+    # --------------------------------------------------------
+
+    cohost_memberships = (
+        GardenCoHost.objects.filter(
+            user=request.user
+        )
+        .select_related(
+            "garden",
+            "garden__owner"
+        )
     )
 
     return render(
@@ -670,6 +712,7 @@ def profile(request):
             "profile_data": profile_data,
             "owned_gardens": owned_gardens,
             "cohosts": cohosts,
+            "cohost_memberships": cohost_memberships,
         }
     )
 

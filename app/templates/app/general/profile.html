@@ -280,50 +280,213 @@ Profile | EzGarden
     </div>
 
 
+        <!-- ============================================== -->
+    <!-- GARDEN ACCESS / CO-HOST MANAGEMENT -->
     <!-- ============================================== -->
-    <!-- CO-HOST -->
-    <!-- ============================================== -->
 
-    <div class="profile-card">
+    {% if owned_gardens %}
 
-        <div class="section-title">
-            Co-Host
-        </div>
+        <!-- ========================================== -->
+        <!-- OWNER VIEW -->
+        <!-- ========================================== -->
+
+        <div class="profile-card">
+
+            <div class="section-title">
+                Co-Host
+            </div>
 
 
-        {% if cohosts %}
+            {% if cohosts %}
 
-            {% for cohost in cohosts %}
+                {% for cohost in cohosts %}
 
-                <div class="cohost">
+                    <div class="cohost">
 
-                    <strong>
+                        <strong>
+                            {{ cohost.user.first_name }}
+                            {{ cohost.user.last_name }}
+                        </strong>
 
-                        {{ cohost.user.first_name }}
-                        {{ cohost.user.last_name }}
+                        <br>
 
-                    </strong>
+                        {{ cohost.user.email }}
 
-                    <br>
+                        <br>
 
-                    {{ cohost.user.email }}
+                        Garden:
+                        {{ cohost.garden.name }}
 
-                    <br>
+                    </div>
 
-                    Garden:
-                    {{ cohost.garden.name }}
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No co-host has been added yet.
+                </p>
+
+            {% endif %}
+
+
+            <!-- ====================================== -->
+            <!-- INVITATIONS FOR OWNED GARDENS -->
+            <!-- ====================================== -->
+
+            {% for garden in owned_gardens %}
+
+                <div
+                    class="garden-invite"
+                    data-garden-name="{{ garden.name|escape }}"
+                >
+
+                    <button
+                        type="button"
+                        class="invite-button"
+                        onclick="
+                            createInvite(
+                                '{{ garden.garden_code|escapejs }}',
+                                '{{ garden.name|escapejs }}',
+                                this
+                            )
+                        "
+                    >
+
+                        ADD CO-HOST —
+                        {{ garden.name }}
+
+                    </button>
+
+
+                    <div class="invite-link">
+
+                        <div class="invite-success">
+                            ✓ Invitation created successfully
+                        </div>
+
+
+                        <a
+                            class="invite-url"
+                            href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                        </a>
+
+
+                        <button
+                            type="button"
+                            class="share-button"
+                            onclick="shareInvitation(this)"
+                        >
+                            📤 SHARE INVITATION
+                        </button>
+
+
+                        <div class="invite-actions">
+
+                            <button
+                                type="button"
+                                class="copy-button"
+                                onclick="copyInvitation(this)"
+                            >
+                                📋 COPY LINK
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="open-button"
+                                onclick="openInvitation(this)"
+                            >
+                                🔗 OPEN LINK
+                            </button>
+
+                        </div>
+
+
+                        <div class="copy-message">
+                            ✓ Link copied
+                        </div>
+
+                    </div>
 
                 </div>
 
             {% endfor %}
 
-        {% else %}
+        </div>
+
+
+    {% elif cohost_memberships %}
+
+        <!-- ========================================== -->
+        <!-- CO-HOST VIEW -->
+        <!-- ========================================== -->
+
+        <div class="profile-card">
+
+            <div class="section-title">
+                Shared Gardens
+            </div>
+
+
+            {% for membership in cohost_memberships %}
+
+                <div class="cohost">
+
+                    <strong>
+                        {{ membership.garden.name }}
+                    </strong>
+
+                    <br><br>
+
+                    Garden Code:
+                    {{ membership.garden.garden_code }}
+
+                    <br>
+
+                    Role:
+                    <strong>Co-Host</strong>
+
+                    <br>
+
+                    Owner:
+                    {{ membership.garden.owner.first_name }}
+                    {{ membership.garden.owner.last_name }}
+
+                    <br>
+
+                    Owner Email:
+                    {{ membership.garden.owner.email }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+        <!-- ========================================== -->
+        <!-- USER HAS NO GARDENS -->
+        <!-- ========================================== -->
+
+        <div class="profile-card">
+
+            <div class="section-title">
+                Gardens
+            </div>
 
             <p>
-                No co-host has been added yet.
+                You have not added or joined a garden yet.
             </p>
 
-        {% endif %}
+        </div>
+
+    {% endif %}
 
 
         <!-- ========================================== -->
