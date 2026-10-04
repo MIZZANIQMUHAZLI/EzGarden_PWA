@@ -17,7 +17,10 @@ from django.contrib.auth.models import User
 
 from django.contrib.staticfiles import finders
 
-from django.http import JsonResponse, HttpResponse
+from django.http import (
+    JsonResponse,
+    HttpResponse,
+)
 
 from django.shortcuts import (
     render,
@@ -45,8 +48,18 @@ from .models import (
 
 
 # ============================================================
-# HELPER
+# SETTINGS
+# ============================================================
+
+# If the ESP32 has not sent a status update within this time,
+# EzGarden considers the hardware/sensor offline.
+
+SENSOR_TIMEOUT_SECONDS = 10
+
+
+# ============================================================
 # GET GARDENS AVAILABLE TO USER
+# OWNER + CO-HOST
 # ============================================================
 
 def get_user_gardens(user):
@@ -65,6 +78,137 @@ def get_user_gardens(user):
 
 
 # ============================================================
+# SENSOR CONNECTION / TIMEOUT HELPER
+# ============================================================
+
+def refresh_sensor_connection(garden):
+    """
+    Check whether the ESP32 is still sending data.
+
+    If no ESP32 status has been received for more than
+    SENSOR_TIMEOUT_SECONDS, the garden is considered offline.
+
+    Old moisture values are cleared so the PWA displays
+    "No Data" instead of an old reading.
+    """
+
+    # --------------------------------------------------------
+    # ESP32 HAS NEVER SENT SENSOR DATA
+    # --------------------------------------------------------
+
+    if not garden.last_sensor_update:
+
+        changed = False
+
+        if garden.hardware_connected:
+
+            garden.hardware_connected = False
+            changed = True
+
+        if garden.sensor_valid:
+
+            garden.sensor_valid = False
+            changed = True
+
+        if garden.soil_moisture is not None:
+
+            garden.soil_moisture = None
+            changed = True
+
+        if garden.raw_moisture is not None:
+
+            garden.raw_moisture = None
+            changed = True
+
+        if changed:
+
+            garden.save(
+                update_fields=[
+                    "hardware_connected",
+                    "sensor_valid",
+                    "soil_moisture",
+                    "raw_moisture",
+                    "updated_at",
+                ]
+            )
+
+        return False
+
+
+    # --------------------------------------------------------
+    # CALCULATE AGE OF LAST ESP32 UPDATE
+    # --------------------------------------------------------
+
+    now = timezone.now()
+
+    age = (
+        now -
+        garden.last_sensor_update
+    ).total_seconds()
+
+
+    # --------------------------------------------------------
+    # ESP32 IS OFFLINE
+    # --------------------------------------------------------
+
+    if age > SENSOR_TIMEOUT_SECONDS:
+
+        changed = False
+
+        if garden.hardware_connected:
+
+            garden.hardware_connected = False
+            changed = True
+
+        if garden.sensor_valid:
+
+            garden.sensor_valid = False
+            changed = True
+
+        if garden.soil_moisture is not None:
+
+            garden.soil_moisture = None
+            changed = True
+
+        if garden.raw_moisture is not None:
+
+            garden.raw_moisture = None
+            changed = True
+
+        if changed:
+
+            garden.save(
+                update_fields=[
+                    "hardware_connected",
+                    "sensor_valid",
+                    "soil_moisture",
+                    "raw_moisture",
+                    "updated_at",
+                ]
+            )
+
+        return False
+
+
+    # --------------------------------------------------------
+    # ESP32 IS ONLINE
+    # --------------------------------------------------------
+
+    if not garden.hardware_connected:
+
+        garden.hardware_connected = True
+
+        garden.save(
+            update_fields=[
+                "hardware_connected",
+                "updated_at",
+            ]
+        )
+
+    return True
+
+
+# ============================================================
 # LOGIN
 # ============================================================
 
@@ -80,7 +224,10 @@ def login_view(request):
 
         email = (
             request.POST
-            .get("email", "")
+            .get(
+                "email",
+                ""
+            )
             .strip()
             .lower()
         )
@@ -152,26 +299,38 @@ def create_account(request):
 
         first_name = (
             request.POST
-            .get("first_name", "")
+            .get(
+                "first_name",
+                ""
+            )
             .strip()
         )
 
         last_name = (
             request.POST
-            .get("last_name", "")
+            .get(
+                "last_name",
+                ""
+            )
             .strip()
         )
 
         email = (
             request.POST
-            .get("email", "")
+            .get(
+                "email",
+                ""
+            )
             .strip()
             .lower()
         )
 
         phone = (
             request.POST
-            .get("phone", "")
+            .get(
+                "phone",
+                ""
+            )
             .strip()
         )
 
@@ -184,6 +343,7 @@ def create_account(request):
             "confirm_password",
             ""
         )
+
 
         # ----------------------------------------------------
         # REQUIRED FIELDS
@@ -208,6 +368,7 @@ def create_account(request):
                 "app/authentication/create.html"
             )
 
+
         # ----------------------------------------------------
         # PASSWORD CHECK
         # ----------------------------------------------------
@@ -223,6 +384,7 @@ def create_account(request):
                 request,
                 "app/authentication/create.html"
             )
+
 
         # ----------------------------------------------------
         # EMAIL CHECK
@@ -242,6 +404,7 @@ def create_account(request):
                 "app/authentication/create.html"
             )
 
+
         # ----------------------------------------------------
         # CREATE USER
         # ----------------------------------------------------
@@ -253,6 +416,7 @@ def create_account(request):
             first_name=first_name,
             last_name=last_name,
         )
+
 
         # ----------------------------------------------------
         # CREATE PROFILE
@@ -305,6 +469,21 @@ def home(request):
         request.user
     )
 
+    # --------------------------------------------------------
+    # CHECK SENSOR STATUS BEFORE PAGE IS DISPLAYED
+    # --------------------------------------------------------
+    #
+    # This is important because it prevents an old database
+    # value such as 100% from appearing for a few seconds
+    # before JavaScript refreshes the page.
+    # --------------------------------------------------------
+
+    for garden in gardens:
+
+        refresh_sensor_connection(
+            garden
+        )
+
     return render(
         request,
         "app/general/index.html",
@@ -325,13 +504,19 @@ def add_garden(request):
 
         garden_name = (
             request.POST
-            .get("garden_name", "")
+            .get(
+                "garden_name",
+                ""
+            )
             .strip()
         )
 
         garden_code = (
             request.POST
-            .get("garden_code", "")
+            .get(
+                "garden_code",
+                ""
+            )
             .strip()
             .upper()
         )
@@ -355,6 +540,7 @@ def add_garden(request):
         fertiliser_frequency = request.POST.get(
             "fertiliser_frequency"
         )
+
 
         # ----------------------------------------------------
         # VALIDATION
@@ -409,6 +595,7 @@ def add_garden(request):
                 request,
                 "app/general/add_garden.html"
             )
+
 
         # ----------------------------------------------------
         # CREATE GARDEN
@@ -477,12 +664,10 @@ def edit_garden(
     garden_id
 ):
 
-    # --------------------------------------------------------
-    # OWNER OR CO-HOST CAN ACCESS
-    # --------------------------------------------------------
-
     garden = get_object_or_404(
-        get_user_gardens(request.user),
+        get_user_gardens(
+            request.user
+        ),
         id=garden_id
     )
 
@@ -517,6 +702,7 @@ def edit_garden(
             "fertiliser_frequency"
         )
 
+
         # ----------------------------------------------------
         # IRRIGATION
         # ----------------------------------------------------
@@ -532,6 +718,7 @@ def edit_garden(
             garden.irrigation_frequency = (
                 irrigation_frequency
             )
+
 
         # ----------------------------------------------------
         # FERTILISATION
@@ -593,7 +780,9 @@ def delete_garden(
         owner=request.user
     )
 
-    garden_name = garden.name
+    garden_name = (
+        garden.name
+    )
 
     garden.delete()
 
@@ -634,6 +823,16 @@ def scenes(request):
 
         selected = gardens.first()
 
+    # --------------------------------------------------------
+    # CHECK SENSOR STATUS
+    # --------------------------------------------------------
+
+    if selected:
+
+        refresh_sensor_connection(
+            selected
+        )
+
     return render(
         request,
         "app/general/scenes.html",
@@ -657,6 +856,7 @@ def profile(request):
         )
     )
 
+
     # --------------------------------------------------------
     # GARDENS OWNED BY THIS USER
     # --------------------------------------------------------
@@ -670,8 +870,9 @@ def profile(request):
         )
     )
 
+
     # --------------------------------------------------------
-    # CO-HOSTS ADDED TO GARDENS OWNED BY THIS USER
+    # CO-HOSTS OF GARDENS OWNED BY THIS USER
     # --------------------------------------------------------
 
     cohosts = (
@@ -684,8 +885,9 @@ def profile(request):
         )
     )
 
+
     # --------------------------------------------------------
-    # GARDENS WHERE THIS USER IS A CO-HOST
+    # GARDENS WHERE USER IS CO-HOST
     # --------------------------------------------------------
 
     cohost_memberships = (
@@ -702,10 +904,17 @@ def profile(request):
         request,
         "app/general/profile.html",
         {
-            "profile_data": profile_data,
-            "owned_gardens": owned_gardens,
-            "cohosts": cohosts,
-            "cohost_memberships": cohost_memberships,
+            "profile_data":
+                profile_data,
+
+            "owned_gardens":
+                owned_gardens,
+
+            "cohosts":
+                cohosts,
+
+            "cohost_memberships":
+                cohost_memberships,
         }
     )
 
@@ -767,14 +976,20 @@ def set_control_mode(
             status=400
         )
 
-    garden.control_mode = mode
+    garden.control_mode = (
+        mode
+    )
 
-    # When switching back to AUTO,
-    # clear any manual ON command.
+
+    # --------------------------------------------------------
+    # AUTO MODE CLEARS MANUAL COMMAND
+    # --------------------------------------------------------
 
     if mode == "AUTO":
 
-        garden.manual_irrigation = False
+        garden.manual_irrigation = (
+            False
+        )
 
     garden.save(
         update_fields=[
@@ -816,6 +1031,7 @@ def manual_irrigation(
         return JsonResponse(
             {
                 "success": False,
+
                 "message": (
                     "Irrigation can only be manually "
                     "controlled in Manual mode."
@@ -852,12 +1068,16 @@ def manual_irrigation(
         return JsonResponse(
             {
                 "success": False,
-                "message": "Invalid irrigation command."
+
+                "message":
+                    "Invalid irrigation command."
             },
             status=400
         )
 
-    garden.manual_irrigation = command
+    garden.manual_irrigation = (
+        command
+    )
 
     garden.save(
         update_fields=[
@@ -869,9 +1089,9 @@ def manual_irrigation(
     return JsonResponse(
         {
             "success": True,
-            "manual_irrigation": (
-                garden.manual_irrigation
-            ),
+
+            "manual_irrigation":
+                garden.manual_irrigation,
         }
     )
 
@@ -894,6 +1114,50 @@ def garden_status(
         garden_code=garden_code
     )
 
+
+    # --------------------------------------------------------
+    # IMPORTANT:
+    # CHECK IF ESP32 DATA IS STILL FRESH
+    # --------------------------------------------------------
+
+    hardware_online = (
+        refresh_sensor_connection(
+            garden
+        )
+    )
+
+
+    # --------------------------------------------------------
+    # REFRESH DATABASE VALUES
+    # --------------------------------------------------------
+
+    garden.refresh_from_db()
+
+
+    # --------------------------------------------------------
+    # SENSOR IS VALID ONLY WHEN:
+    #
+    # 1. ESP32 is online
+    # 2. sensor_valid is True
+    # 3. soil_moisture contains an actual value
+    #
+    # 0% IS VALID DATA.
+    # Therefore we check "is not None".
+    # --------------------------------------------------------
+
+    live_sensor_valid = (
+        hardware_online
+        and
+        garden.sensor_valid
+        and
+        garden.soil_moisture is not None
+    )
+
+
+    # --------------------------------------------------------
+    # RETURN STATUS
+    # --------------------------------------------------------
+
     return JsonResponse(
         {
             "success": True,
@@ -905,13 +1169,19 @@ def garden_status(
                 garden.name,
 
             "sensor_valid":
-                garden.sensor_valid,
+                live_sensor_valid,
 
-            "soil_moisture":
-                garden.soil_moisture,
+            "soil_moisture": (
+                garden.soil_moisture
+                if live_sensor_valid
+                else None
+            ),
 
-            "raw_moisture":
-                garden.raw_moisture,
+            "raw_moisture": (
+                garden.raw_moisture
+                if live_sensor_valid
+                else None
+            ),
 
             "mode":
                 garden.control_mode,
@@ -923,7 +1193,7 @@ def garden_status(
                 garden.fertiliser_status,
 
             "hardware_connected":
-                garden.hardware_connected,
+                hardware_online,
 
             "fertiliser_date": (
                 garden.fertiliser_date.isoformat()
@@ -932,7 +1202,9 @@ def garden_status(
             ),
 
             "fertiliser_time": (
-                garden.fertiliser_time.strftime("%H:%M")
+                garden.fertiliser_time.strftime(
+                    "%H:%M"
+                )
                 if garden.fertiliser_time
                 else None
             ),
@@ -954,12 +1226,12 @@ def make_local_datetime(
     date_value,
     time_value
 ):
-    """
-    Combine database date and time into a
-    timezone-aware datetime.
-    """
 
-    if not date_value or not time_value:
+    if not date_value:
+
+        return None
+
+    if not time_value:
 
         return None
 
@@ -988,13 +1260,6 @@ def add_months(
     date_value,
     months
 ):
-    """
-    Add months while keeping the date valid.
-
-    Example:
-    31 January + 1 month
-    becomes the final valid day of February.
-    """
 
     month_index = (
         date_value.month
@@ -1038,9 +1303,6 @@ def add_months(
 def get_irrigation_days(
     frequency
 ):
-    """
-    Convert irrigation frequency into days.
-    """
 
     frequency_days = {
 
@@ -1066,9 +1328,6 @@ def get_irrigation_days(
 def get_fertiliser_months(
     frequency
 ):
-    """
-    Convert fertilisation frequency into months.
-    """
 
     frequency_months = {
 
@@ -1094,17 +1353,6 @@ def get_fertiliser_months(
 def check_irrigation_schedule(
     garden
 ):
-    """
-    Check whether scheduled irrigation should start.
-
-    When this returns True, the ESP32 starts the
-    scheduled irrigation timer.
-
-    ESP32 run duration:
-    60 seconds.
-
-    Soil moisture irrigation remains independent.
-    """
 
     if not garden.irrigation_time:
 
@@ -1198,15 +1446,6 @@ def check_irrigation_schedule(
 def check_fertiliser_schedule(
     garden
 ):
-    """
-    Check the fertilisation date, time and frequency.
-
-    When a new fertilisation event becomes due,
-    fertiliser_trigger_id is increased.
-
-    The ESP32 detects the changed ID and runs the
-    fertiliser pump for 30 seconds.
-    """
 
     if not garden.fertiliser_date:
 
@@ -1335,7 +1574,9 @@ def esp32_control(
             status=404
         )
 
-    irrigation_due = False
+    irrigation_due = (
+        False
+    )
 
     if garden.control_mode == "AUTO":
 
@@ -1397,6 +1638,11 @@ def esp32_status(
             status=400
         )
 
+
+    # --------------------------------------------------------
+    # GARDEN CODE
+    # --------------------------------------------------------
+
     garden_code = (
         str(
             data.get(
@@ -1413,9 +1659,9 @@ def esp32_status(
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "garden_code is required."
-                ),
+
+                "message":
+                    "garden_code is required.",
             },
             status=400
         )
@@ -1431,15 +1677,16 @@ def esp32_status(
         return JsonResponse(
             {
                 "success": False,
-                "message": (
-                    "Unknown Garden Code."
-                ),
+
+                "message":
+                    "Unknown Garden Code.",
             },
             status=404
         )
 
+
     # --------------------------------------------------------
-    # SENSOR
+    # SENSOR VALID
     # --------------------------------------------------------
 
     sensor_valid = bool(
@@ -1453,6 +1700,11 @@ def esp32_status(
         sensor_valid
     )
 
+
+    # --------------------------------------------------------
+    # SENSOR CONNECTED
+    # --------------------------------------------------------
+
     if sensor_valid:
 
         moisture = data.get(
@@ -1462,6 +1714,11 @@ def esp32_status(
         raw = data.get(
             "raw_moisture"
         )
+
+
+        # ----------------------------------------------------
+        # MOISTURE %
+        # ----------------------------------------------------
 
         if moisture is not None:
 
@@ -1484,9 +1741,37 @@ def esp32_status(
                 ValueError
             ):
 
-                pass
+                # Invalid sensor value means
+                # the reading should not be trusted.
 
-        if raw is not None:
+                garden.sensor_valid = False
+
+                garden.soil_moisture = None
+
+                garden.raw_moisture = None
+
+
+        else:
+
+            # sensor_valid=True but no actual
+            # moisture value was provided.
+
+            garden.sensor_valid = False
+
+            garden.soil_moisture = None
+
+            garden.raw_moisture = None
+
+
+        # ----------------------------------------------------
+        # RAW SENSOR VALUE
+        # ----------------------------------------------------
+
+        if (
+            garden.sensor_valid
+            and
+            raw is not None
+        ):
 
             try:
 
@@ -1499,13 +1784,23 @@ def esp32_status(
                 ValueError
             ):
 
-                pass
+                garden.raw_moisture = None
+
+
+    # --------------------------------------------------------
+    # SENSOR DISCONNECTED / INVALID
+    # --------------------------------------------------------
 
     else:
 
-        garden.soil_moisture = None
+        garden.soil_moisture = (
+            None
+        )
 
-        garden.raw_moisture = None
+        garden.raw_moisture = (
+            None
+        )
+
 
     # --------------------------------------------------------
     # ACTUAL IRRIGATION STATUS
@@ -1518,6 +1813,7 @@ def esp32_status(
         )
     )
 
+
     # --------------------------------------------------------
     # ACTUAL FERTILISER STATUS
     # --------------------------------------------------------
@@ -1529,11 +1825,18 @@ def esp32_status(
         )
     )
 
+
     # --------------------------------------------------------
-    # HARDWARE CONNECTION
+    # HARDWARE HEARTBEAT
+    # --------------------------------------------------------
+    #
+    # Receiving this request proves that the ESP32 itself
+    # is online, even when the moisture sensor is invalid.
     # --------------------------------------------------------
 
-    garden.hardware_connected = True
+    garden.hardware_connected = (
+        True
+    )
 
     garden.last_sensor_update = (
         timezone.now()
@@ -1544,7 +1847,18 @@ def esp32_status(
     return JsonResponse(
         {
             "success": True,
-            "message": "Status updated.",
+
+            "message":
+                "Status updated.",
+
+            "sensor_valid":
+                garden.sensor_valid,
+
+            "soil_moisture":
+                garden.soil_moisture,
+
+            "hardware_connected":
+                garden.hardware_connected,
         }
     )
 
@@ -1628,7 +1942,9 @@ def accept_cohost(
         user=request.user,
     )
 
-    invitation.used = True
+    invitation.used = (
+        True
+    )
 
     invitation.save(
         update_fields=[
@@ -1670,16 +1986,22 @@ def service_worker(request):
         encoding="utf-8"
     ) as file:
 
-        javascript = file.read()
+        javascript = (
+            file.read()
+        )
 
     response = HttpResponse(
         javascript,
         content_type="application/javascript"
     )
 
-    response["Service-Worker-Allowed"] = "/"
+    response[
+        "Service-Worker-Allowed"
+    ] = "/"
 
-    response["Cache-Control"] = (
+    response[
+        "Cache-Control"
+    ] = (
         "no-cache, no-store, must-revalidate"
     )
 
@@ -1688,63 +2010,124 @@ def service_worker(request):
 
 # ============================================================
 # TEMPORARY DATABASE DEBUG
-# DELETE THIS AFTER TESTING
 # ============================================================
 
 @login_required
 def debug_cohosts(request):
 
-    gardens = Garden.objects.all()
+    gardens = (
+        Garden.objects.all()
+    )
 
-    cohosts = GardenCoHost.objects.select_related(
-        "garden",
-        "user"
-    ).all()
+    cohosts = (
+        GardenCoHost.objects
+        .select_related(
+            "garden",
+            "user"
+        )
+        .all()
+    )
 
-    invitations = CoHostInvitation.objects.select_related(
-        "garden"
-    ).all()
+    invitations = (
+        CoHostInvitation.objects
+        .select_related(
+            "garden"
+        )
+        .all()
+    )
 
     data = {
+
         "logged_in_user": {
-            "id": request.user.id,
-            "email": request.user.email,
-            "username": request.user.username,
+
+            "id":
+                request.user.id,
+
+            "email":
+                request.user.email,
+
+            "username":
+                request.user.username,
         },
 
+
         "gardens": [
+
             {
-                "id": garden.id,
-                "name": garden.name,
-                "garden_code": garden.garden_code,
-                "owner_id": garden.owner_id,
-                "owner_email": garden.owner.email,
+                "id":
+                    garden.id,
+
+                "name":
+                    garden.name,
+
+                "garden_code":
+                    garden.garden_code,
+
+                "owner_id":
+                    garden.owner_id,
+
+                "owner_email":
+                    garden.owner.email,
             }
-            for garden in gardens
+
+            for garden
+            in gardens
         ],
+
 
         "cohosts": [
+
             {
-                "id": cohost.id,
-                "garden_id": cohost.garden_id,
-                "garden_name": cohost.garden.name,
-                "garden_code": cohost.garden.garden_code,
-                "user_id": cohost.user_id,
-                "user_email": cohost.user.email,
+                "id":
+                    cohost.id,
+
+                "garden_id":
+                    cohost.garden_id,
+
+                "garden_name":
+                    cohost.garden.name,
+
+                "garden_code":
+                    cohost.garden.garden_code,
+
+                "user_id":
+                    cohost.user_id,
+
+                "user_email":
+                    cohost.user.email,
             }
-            for cohost in cohosts
+
+            for cohost
+            in cohosts
         ],
 
+
         "invitations": [
+
             {
-                "id": invitation.id,
-                "garden_id": invitation.garden_id,
-                "garden_name": invitation.garden.name,
-                "token": str(invitation.token),
-                "used": invitation.used,
+                "id":
+                    invitation.id,
+
+                "garden_id":
+                    invitation.garden_id,
+
+                "garden_name":
+                    invitation.garden.name,
+
+                "token":
+                    str(
+                        invitation.token
+                    ),
+
+                "used":
+                    invitation.used,
             }
-            for invitation in invitations
+
+            for invitation
+            in invitations
         ],
     }
 
-    return JsonResponse(data)
+    return JsonResponse(
+        data
+    )
