@@ -123,7 +123,6 @@ class Garden(models.Model):
     # FERTILISATION SETTINGS
     # --------------------------------------------------------
 
-    # Starting / anchor date for fertilisation schedule
     fertiliser_date = models.DateField(
         null=True,
         blank=True
@@ -153,10 +152,16 @@ class Garden(models.Model):
 
 
     # --------------------------------------------------------
-    # MANUAL IRRIGATION COMMAND
+    # MANUAL PUMP COMMANDS
     # --------------------------------------------------------
 
+    # Manual command for irrigation / water pump
     manual_irrigation = models.BooleanField(
+        default=False
+    )
+
+    # Manual command for fertiliser pump
+    manual_fertiliser = models.BooleanField(
         default=False
     )
 
@@ -165,10 +170,12 @@ class Garden(models.Model):
     # ACTUAL PUMP STATUS
     # --------------------------------------------------------
 
+    # Actual irrigation pump status reported by ESP32
     irrigation_status = models.BooleanField(
         default=False
     )
 
+    # Actual fertiliser pump status reported by ESP32
     fertiliser_status = models.BooleanField(
         default=False
     )

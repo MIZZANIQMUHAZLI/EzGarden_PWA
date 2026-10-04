@@ -105,6 +105,12 @@ urlpatterns = [
         name="manual_irrigation"
     ),
 
+    path(
+    "api/garden/<str:garden_code>/fertiliser/",
+    views.manual_fertiliser,
+    name="manual_fertiliser"
+    ),
+
 
     # =====================================================
     # ESP32 API

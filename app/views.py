@@ -780,6 +780,7 @@ def set_control_mode(
         update_fields=[
             "control_mode",
             "manual_irrigation",
+            "manual_fertiliser",
             "updated_at",
         ]
     )
@@ -871,6 +872,90 @@ def manual_irrigation(
             "success": True,
             "manual_irrigation": (
                 garden.manual_irrigation
+            ),
+        }
+    )
+
+
+# ============================================================
+# MANUAL FERTILISER
+# OWNER + CO-HOST
+# ============================================================
+
+@login_required
+@require_POST
+def manual_fertiliser(
+    request,
+    garden_code
+):
+
+    garden = get_object_or_404(
+        get_user_gardens(
+            request.user
+        ),
+        garden_code=garden_code
+    )
+
+    if garden.control_mode != "MANUAL":
+
+        return JsonResponse(
+            {
+                "success": False,
+                "message": (
+                    "Fertiliser can only be manually "
+                    "controlled in Manual mode."
+                ),
+            },
+            status=400
+        )
+
+    try:
+
+        data = json.loads(
+            request.body
+        )
+
+    except json.JSONDecodeError:
+
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Invalid JSON."
+            },
+            status=400
+        )
+
+    command = data.get(
+        "on"
+    )
+
+    if not isinstance(
+        command,
+        bool
+    ):
+
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Invalid fertiliser command."
+            },
+            status=400
+        )
+
+    garden.manual_fertiliser = command
+
+    garden.save(
+        update_fields=[
+            "manual_fertiliser",
+            "updated_at",
+        ]
+    )
+
+    return JsonResponse(
+        {
+            "success": True,
+            "manual_fertiliser": (
+                garden.manual_fertiliser
             ),
         }
     )
@@ -1413,11 +1498,12 @@ def esp32_control(
                 garden
             )
         )
+            
+        check_fertiliser_schedule(
+                    garden
+                )
 
-    check_fertiliser_schedule(
-        garden
-    )
-
+        
     garden.refresh_from_db()
 
     return JsonResponse(
@@ -1430,6 +1516,9 @@ def esp32_control(
 
             "manual_irrigation":
                 garden.manual_irrigation,
+
+            "manual_fertiliser":
+                garden.manual_fertiliser,
 
             "irrigation_schedule_due":
                 irrigation_due,

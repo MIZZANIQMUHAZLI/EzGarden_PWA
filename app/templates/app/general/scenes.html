@@ -34,8 +34,8 @@ Scenes | EzGarden
 
 
     /* =======================================================
-       MODE BUTTONS
-       ======================================================= */
+    MODE BUTTONS
+    ======================================================= */
 
     .mode-row {
         display: grid;
@@ -63,8 +63,8 @@ Scenes | EzGarden
 
 
     /* =======================================================
-       CONTROL CARDS
-       ======================================================= */
+    CONTROL CARDS
+    ======================================================= */
 
     .control-card {
         background: white;
@@ -105,8 +105,8 @@ Scenes | EzGarden
 
 
     /* =======================================================
-       IRRIGATION BUTTONS
-       ======================================================= */
+    IRRIGATION BUTTONS
+    ======================================================= */
 
     .button-row {
         display: grid;
@@ -144,8 +144,8 @@ Scenes | EzGarden
 
 
     /* =======================================================
-       FERTILISATION SCHEDULE
-       ======================================================= */
+    FERTILISATION SCHEDULE
+    ======================================================= */
 
     .fertiliser-details {
         background: #f7f9fb;
@@ -197,8 +197,8 @@ Scenes | EzGarden
 
 
     /* =======================================================
-       GARDEN SELECTOR
-       ======================================================= */
+    GARDEN SELECTOR
+    ======================================================= */
 
     .garden-selector {
         background: white;
@@ -220,8 +220,8 @@ Scenes | EzGarden
 
 
     /* =======================================================
-       MOBILE
-       ======================================================= */
+    MOBILE
+    ======================================================= */
 
     @media (max-width: 500px) {
 
@@ -258,8 +258,8 @@ Scenes | EzGarden
 
 
         <!-- ==================================================
-             SELECTED GARDEN
-             ================================================== -->
+        SELECTED GARDEN
+        ================================================== -->
 
         <div class="scene-title">
 
@@ -276,8 +276,8 @@ Scenes | EzGarden
 
 
         <!-- ==================================================
-             AUTOMATIC / MANUAL MODE
-             ================================================== -->
+        AUTOMATIC / MANUAL MODE
+        ================================================== -->
 
         <div
             class="mode-row"
@@ -318,8 +318,8 @@ Scenes | EzGarden
 
 
         <!-- ==================================================
-             IRRIGATION
-             ================================================== -->
+        IRRIGATION
+        ================================================== -->
 
         <div class="control-card">
 
@@ -387,14 +387,95 @@ Scenes | EzGarden
 
             </div>
 
+        <!-- ==============================================
+        IRRIGATION SCHEDULE DETAILS
+        ============================================== -->
+
+    <div class="fertiliser-details"
+        style="margin-top: 20px;">
+
+
+    <!-- TIME -->
+
+    <div class="schedule-row">
+
+        <span class="schedule-label">
+            Time:
+        </span>
+
+        <span class="schedule-value">
+
+            {% if selected.irrigation_time %}
+
+                {{ selected.irrigation_time|time:"h:i A" }}
+
+            {% else %}
+
+                Not Set
+
+            {% endif %}
+
+        </span>
+
+    </div>
+
+
+    <!-- FREQUENCY -->
+
+    <div class="schedule-row">
+
+        <span class="schedule-label">
+            Frequency:
+        </span>
+
+        <span class="schedule-value">
+
+            {{ selected.get_irrigation_frequency_display }}
+
+        </span>
+
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div class="schedule-message">
+
+        {% if selected.irrigation_frequency == "daily" %}
+
+            The irrigation will be turned on every day.
+
+        {% elif selected.irrigation_frequency == "3_days" %}
+
+            The irrigation will be turned on every 3 days.
+
+        {% elif selected.irrigation_frequency == "5_days" %}
+
+            The irrigation will be turned on every 5 days.
+
+        {% elif selected.irrigation_frequency == "weekly" %}
+
+            The irrigation will be turned on every week.
+
+        {% else %}
+
+            Irrigation schedule has not been configured.
+
+        {% endif %}
+
+    </div>
+
+
+</div>
+
 
         </div>
 
 
 
         <!-- ==================================================
-             FERTILISATION
-             ================================================== -->
+        FERTILISATION
+        ================================================== -->
 
         <div class="control-card">
 
@@ -432,10 +513,45 @@ Scenes | EzGarden
             </div>
 
 
+            <!-- ==============================================
+            MANUAL FERTILISER CONTROLS
+            ============================================== -->
+
+            <div class="button-row"
+                style="margin-bottom: 20px;">
+
+
+            <button
+                id="fertiliserOn"
+                class="pump-button on-button"
+                onclick="fertiliser(true)"
+                {% if selected.control_mode != "MANUAL" %}
+                disabled
+                {% endif %}
+            >
+                ON
+            </button>
+
+
+            <button
+                id="fertiliserOff"
+                class="pump-button off-button"
+                onclick="fertiliser(false)"
+                {% if selected.control_mode != "MANUAL" %}
+                disabled
+                {% endif %}
+            >
+                OFF
+            </button>
+
+
+</div>
+
+
 
             <!-- ==============================================
-                 FERTILISATION SCHEDULE DETAILS
-                 ============================================== -->
+            FERTILISATION SCHEDULE DETAILS
+            ============================================== -->
 
             <div class="fertiliser-details">
 
@@ -547,8 +663,8 @@ Scenes | EzGarden
 
 
         <!-- ==================================================
-             GARDEN SELECTOR
-             ================================================== -->
+        GARDEN SELECTOR
+        ================================================== -->
 
         <div class="garden-selector">
 
@@ -593,8 +709,8 @@ Scenes | EzGarden
 
 
         <!-- ==================================================
-             NO GARDEN
-             ================================================== -->
+        NO GARDEN
+        ================================================== -->
 
         <div class="control-card">
 
@@ -784,6 +900,16 @@ Scenes | EzGarden
                     "irrigationOff"
                 );
 
+            const fertiliserOnButton =
+                document.getElementById(
+                    "fertiliserOn"
+                );
+
+
+            const fertiliserOffButton =
+                document.getElementById(
+                    "fertiliserOff"
+                );
 
 
             if (mode === "MANUAL") {
@@ -802,6 +928,10 @@ Scenes | EzGarden
                 onButton.disabled = false;
 
                 offButton.disabled = false;
+
+                fertiliserOnButton.disabled = false;
+
+                fertiliserOffButton.disabled = false;
 
 
             }
@@ -823,6 +953,10 @@ Scenes | EzGarden
                 onButton.disabled = true;
 
                 offButton.disabled = true;
+
+                fertiliserOnButton.disabled = true;
+
+                fertiliserOffButton.disabled = true;
 
 
             }
@@ -947,6 +1081,102 @@ Scenes | EzGarden
 
 
     }
+
+
+    // ========================================================
+// MANUAL FERTILISER CONTROL
+// ========================================================
+
+async function fertiliser(turnOn) {
+
+
+    try {
+
+
+        const response =
+            await fetch(
+
+                `/api/garden/${gardenCode}/fertiliser/`,
+
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        "X-CSRFToken":
+                            csrfToken
+
+                    },
+
+                    body: JSON.stringify({
+
+                        on: turnOn
+
+                    })
+
+                }
+
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+
+            alert(
+                data.message ||
+                "Unable to control fertiliser."
+            );
+
+
+            return;
+
+        }
+
+
+        /*
+        IMPORTANT:
+
+        Just like irrigation, we do NOT immediately
+        change fertiliserStatus here.
+
+        The command is sent to Django.
+
+        The ESP32 receives the command and controls
+        the physical fertiliser pump.
+
+        The ESP32 then reports the ACTUAL pump
+        status through /api/esp32/status/.
+
+        refreshStatus() displays that actual state.
+        */
+
+
+    }
+
+
+    catch (error) {
+
+
+        console.error(error);
+
+
+        alert(
+            "Unable to communicate with EzGarden."
+        );
+
+
+    }
+
+
+}
 
 
 
