@@ -894,6 +894,73 @@ def garden_status(
         garden_code=garden_code
     )
 
+    # ========================================================
+    # SENSOR FRESHNESS CHECK
+    # ========================================================
+    #
+    # The ESP32 updates last_sensor_update whenever it sends
+    # /api/esp32/status/.
+    #
+    # If no update has been received for more than 15 seconds,
+    # the ESP32/sensor is treated as disconnected.
+    #
+    # This prevents an old value such as 100% from remaining
+    # on the PWA after the ESP32 is unplugged.
+    # ========================================================
+
+    SENSOR_TIMEOUT_SECONDS = 15
+
+    sensor_is_fresh = False
+
+    if garden.last_sensor_update:
+
+        time_since_update = (
+            timezone.now()
+            - garden.last_sensor_update
+        ).total_seconds()
+
+        sensor_is_fresh = (
+            time_since_update
+            <= SENSOR_TIMEOUT_SECONDS
+        )
+
+    # Sensor data is valid ONLY when:
+    #
+    # 1. ESP32 reported sensor_valid = True
+    # 2. A soil moisture value exists
+    # 3. ESP32 has sent a recent update
+
+    effective_sensor_valid = (
+        bool(garden.sensor_valid)
+        and garden.soil_moisture is not None
+        and sensor_is_fresh
+    )
+
+    # Hardware connection also depends on receiving
+    # a recent ESP32 status update.
+
+    effective_hardware_connected = (
+        bool(garden.hardware_connected)
+        and sensor_is_fresh
+    )
+
+    # Do NOT return old sensor readings when stale.
+
+    if effective_sensor_valid:
+
+        soil_moisture = (
+            garden.soil_moisture
+        )
+
+        raw_moisture = (
+            garden.raw_moisture
+        )
+
+    else:
+
+        soil_moisture = None
+        raw_moisture = None
+
     return JsonResponse(
         {
             "success": True,
@@ -905,13 +972,13 @@ def garden_status(
                 garden.name,
 
             "sensor_valid":
-                garden.sensor_valid,
+                effective_sensor_valid,
 
             "soil_moisture":
-                garden.soil_moisture,
+                soil_moisture,
 
             "raw_moisture":
-                garden.raw_moisture,
+                raw_moisture,
 
             "mode":
                 garden.control_mode,
@@ -923,7 +990,7 @@ def garden_status(
                 garden.fertiliser_status,
 
             "hardware_connected":
-                garden.hardware_connected,
+                effective_hardware_connected,
 
             "fertiliser_date": (
                 garden.fertiliser_date.isoformat()
@@ -932,7 +999,9 @@ def garden_status(
             ),
 
             "fertiliser_time": (
-                garden.fertiliser_time.strftime("%H:%M")
+                garden.fertiliser_time.strftime(
+                    "%H:%M"
+                )
                 if garden.fertiliser_time
                 else None
             ),
