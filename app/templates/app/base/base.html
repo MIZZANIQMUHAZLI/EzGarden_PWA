@@ -632,10 +632,9 @@
 
                 <div
                     class="connection-status"
+                    id="hardwareConnectionStatus"
                 >
-
-                    ● Connected
-
+                    ● Checking...
                 </div>
 
 
@@ -798,53 +797,182 @@
          ================================================== -->
 
     <script>
+document.addEventListener("DOMContentLoaded", function () {
 
-    /*
-    ====================================================
-    EzGarden PWA Service Worker Registration
-    ====================================================
-    */
+    const connectionStatus =
+        document.getElementById("hardwareConnectionStatus");
 
-    if ("serviceWorker" in navigator) {
-
-        window.addEventListener(
-            "load",
-            async function () {
-
-                try {
-
-                    const registration =
-                        await navigator
-                            .serviceWorker
-                            .register(
-                                "/service-worker.js",
-                                {
-                                    scope: "/"
-                                }
-                            );
-
-                    console.log(
-                        "EzGarden Service Worker registered:",
-                        registration.scope
-                    );
-
-                }
-
-                catch (error) {
-
-                    console.error(
-                        "EzGarden Service Worker registration failed:",
-                        error
-                    );
-
-                }
-
-            }
-        );
-
+    if (!connectionStatus) {
+        return;
     }
 
-    </script>
+
+    // ==========================================
+    // GET CURRENT GARDEN CODE
+    // ==========================================
+
+    function getGardenCode() {
+
+        // 1. Try URL query:
+        // ?garden=GRAPE69
+        const params =
+            new URLSearchParams(window.location.search);
+
+        const gardenFromURL =
+            params.get("garden");
+
+        if (gardenFromURL) {
+            return gardenFromURL;
+        }
+
+
+        // 2. Try selected garden element
+        const selectedGarden =
+            document.querySelector(
+                "[data-garden-code].selected, " +
+                "[data-garden-code][aria-selected='true']"
+            );
+
+        if (selectedGarden) {
+            return selectedGarden.dataset.gardenCode;
+        }
+
+
+        // 3. Try localStorage
+        const storedGarden =
+            localStorage.getItem("selectedGardenCode");
+
+        if (storedGarden) {
+            return storedGarden;
+        }
+
+
+        return null;
+    }
+
+
+    // ==========================================
+    // BADGE DISPLAY
+    // ==========================================
+
+    function showConnected() {
+
+        connectionStatus.textContent =
+            "● Connected";
+
+        connectionStatus.style.background =
+            "#e8fbf4";
+
+        connectionStatus.style.color =
+            "#00825d";
+    }
+
+
+    function showDisconnected() {
+
+        connectionStatus.textContent =
+            "● Disconnected";
+
+        connectionStatus.style.background =
+            "#ffe8e8";
+
+        connectionStatus.style.color =
+            "#b42318";
+    }
+
+
+    function showChecking() {
+
+        connectionStatus.textContent =
+            "● Checking...";
+
+        connectionStatus.style.background =
+            "#f1f3f5";
+
+        connectionStatus.style.color =
+            "#667085";
+    }
+
+
+    // ==========================================
+    // CHECK ESP32 CONNECTION
+    // ==========================================
+
+    async function checkHardwareConnection() {
+
+        const gardenCode =
+            getGardenCode();
+
+        if (!gardenCode) {
+
+            showDisconnected();
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/garden/${
+                        encodeURIComponent(gardenCode)
+                    }/status/`,
+                    {
+                        cache: "no-store"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                showDisconnected();
+                return;
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (data.hardware_connected === true) {
+
+                showConnected();
+
+            } else {
+
+                showDisconnected();
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Hardware connection check failed:",
+                error
+            );
+
+            showDisconnected();
+        }
+    }
+
+
+    // ==========================================
+    // START CONNECTION CHECK
+    // ==========================================
+
+    showChecking();
+
+    checkHardwareConnection();
+
+    setInterval(
+        checkHardwareConnection,
+        5000
+    );
+
+});
+</script>
 
 
 </body>
