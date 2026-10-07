@@ -813,42 +813,69 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function getGardenCode() {
 
-        // 1. Try URL query:
-        // ?garden=GRAPE69
-        const params =
-            new URLSearchParams(window.location.search);
+    // 1. Garden selected by Django on pages such as Scenes
+    const djangoGardenCode = "{{ selected.garden_code|default:''|escapejs }}";
 
-        const gardenFromURL =
-            params.get("garden");
+    if (djangoGardenCode) {
+        localStorage.setItem(
+            "selectedGardenCode",
+            djangoGardenCode
+        );
 
-        if (gardenFromURL) {
-            return gardenFromURL;
-        }
-
-
-        // 2. Try selected garden element
-        const selectedGarden =
-            document.querySelector(
-                "[data-garden-code].selected, " +
-                "[data-garden-code][aria-selected='true']"
-            );
-
-        if (selectedGarden) {
-            return selectedGarden.dataset.gardenCode;
-        }
-
-
-        // 3. Try localStorage
-        const storedGarden =
-            localStorage.getItem("selectedGardenCode");
-
-        if (storedGarden) {
-            return storedGarden;
-        }
-
-
-        return null;
+        return djangoGardenCode;
     }
+
+
+    // 2. Try URL query
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const gardenFromURL =
+        params.get("garden");
+
+    if (gardenFromURL) {
+        localStorage.setItem(
+            "selectedGardenCode",
+            gardenFromURL
+        );
+
+        return gardenFromURL;
+    }
+
+
+    // 3. Try selected garden HTML element
+    const selectedGarden =
+        document.querySelector(
+            "[data-garden-code].selected, " +
+            "[data-garden-code][aria-selected='true']"
+        );
+
+    if (
+        selectedGarden &&
+        selectedGarden.dataset.gardenCode
+    ) {
+        localStorage.setItem(
+            "selectedGardenCode",
+            selectedGarden.dataset.gardenCode
+        );
+
+        return selectedGarden.dataset.gardenCode;
+    }
+
+
+    // 4. Use the last selected garden
+    const storedGarden =
+        localStorage.getItem(
+            "selectedGardenCode"
+        );
+
+    if (storedGarden) {
+        return storedGarden;
+    }
+
+
+    return null;
+}
 
 
     // ==========================================
