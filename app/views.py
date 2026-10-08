@@ -775,6 +775,7 @@ def set_control_mode(
     if mode == "AUTO":
 
         garden.manual_irrigation = False
+        garden.manual_fertiliser = False
 
     garden.save(
         update_fields=[
@@ -860,9 +861,13 @@ def manual_irrigation(
 
     garden.manual_irrigation = command
 
+    if command:
+        garden.manual_fertiliser = False
+
     garden.save(
         update_fields=[
             "manual_irrigation",
+            "manual_fertiliser",
             "updated_at",
         ]
     )
@@ -944,8 +949,12 @@ def manual_fertiliser(
 
     garden.manual_fertiliser = command
 
+    if command:
+        garden.manual_irrigation = False
+
     garden.save(
         update_fields=[
+            "manual_irrigation",
             "manual_fertiliser",
             "updated_at",
         ]
