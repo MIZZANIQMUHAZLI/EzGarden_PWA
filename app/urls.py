@@ -197,10 +197,12 @@ urlpatterns = [
         views.service_worker,
         name="service_worker"
     ),
+    
+
+    path(
+        "log/live/",
+        views.garden_log_live,
+        name="garden_log_live"
+    ),
 
 ]
-
-
-# ============================================================
-# END OF EZGARDEN URL CONFIGURATION
-# ============================================================

@@ -2333,3 +2333,81 @@ def garden_log_csv(request):
         )
 
     return response
+
+
+
+# ============================================================
+# GARDEN LOG - LIVE DATA API
+# ============================================================
+
+@login_required
+@require_GET
+def garden_log_live(request):
+
+    garden_code = request.GET.get("garden", "").strip()
+
+    garden = get_object_or_404(
+        get_user_gardens(request.user),
+        garden_code=garden_code
+    )
+
+    days = request.GET.get("days", "7")
+
+    if days not in ("1", "7", "30"):
+        days = "7"
+
+    cutoff = timezone.now() - timedelta(days=int(days))
+
+    readings = list(
+        MoistureLog.objects.filter(
+            garden=garden,
+            recorded_at__gte=cutoff
+        )
+        .order_by("recorded_at")
+        .values("recorded_at", "moisture")[:9000]
+    )
+
+    activities = list(
+        ActivityLog.objects.filter(
+            garden=garden,
+            recorded_at__gte=cutoff
+        )
+        .order_by("-recorded_at")
+        .values("event", "detail", "recorded_at")[:100]
+    )
+
+    chart_data = [
+        {
+            "time": timezone.localtime(
+                item["recorded_at"]
+            ).strftime("%d %b %H:%M"),
+            "moisture": item["moisture"]
+        }
+        for item in readings
+    ]
+
+    activity_data = [
+        {
+            "event": item["event"],
+            "detail": item["detail"],
+            "time": timezone.localtime(
+                item["recorded_at"]
+            ).strftime("%d %b %Y, %H:%M")
+        }
+        for item in activities
+    ]
+
+    return JsonResponse({
+        "success": True,
+        "latest_moisture": (
+            readings[-1]["moisture"]
+            if readings
+            else None
+        ),
+        "reading_count": len(readings),
+        "chart_data": chart_data,
+        "activities": activity_data,
+        "updated_at": timezone.localtime().strftime(
+            "%d %b %Y, %H:%M:%S"
+        )
+    })

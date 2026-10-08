@@ -1,583 +1,180 @@
 
 {% extends "app/base/base.html" %}
 
-
 {% block title %}
 Garden Log | EzGarden
 {% endblock %}
-
 
 {% block extra_css %}
 
 <style>
 
-    /* =====================================================
-       GARDEN LOG
-       MATCHES EZGARDEN INDEX.HTML DESIGN
-       ===================================================== */
-
     .log-container {
-        width: 100%;
         max-width: 1100px;
         margin: auto;
         padding: 45px 25px;
     }
 
-    .page-heading {
-        margin-bottom: 30px;
-    }
-
-    .page-heading h1 {
+    .log-heading {
         font-size: 30px;
-        margin-bottom: 5px;
         font-weight: 800;
+        margin-bottom: 8px;
     }
 
-    .page-heading p {
+    .log-subtitle {
         color: #8b98ad;
-        line-height: 1.6;
-    }
-
-    /* =====================================================
-       FILTER CARD
-       ===================================================== */
-
-    .filter-card {
-        background: white;
-        border: 1px solid #e7ecf1;
-        border-radius: 22px;
-        padding: 28px;
-        margin-bottom: 22px;
-
-        box-shadow:
-            0 5px 20px rgba(0, 0, 0, 0.04);
-    }
-
-    .filter-form {
-        display: flex;
-        align-items: flex-end;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .filter-group {
-        flex: 1;
-        min-width: 180px;
-    }
-
-    .filter-label {
-        display: block;
-        font-size: 13px;
-        font-weight: 700;
-        color: #8b98ad;
-        margin-bottom: 10px;
-    }
-
-    .filter-select {
-        width: 100%;
-        height: 46px;
-        padding: 0 14px;
-
-        background: #f8fafb;
-        border: 1px solid #e7ecf1;
-        border-radius: 10px;
-
-        color: #263445;
         font-size: 14px;
-        font-weight: 600;
-
-        outline: none;
-        cursor: pointer;
+        margin-bottom: 25px;
     }
-
-    .filter-select:focus {
-        border-color: #08a875;
-    }
-
-    .apply-button {
-        height: 46px;
-        padding: 0 24px;
-
-        background: #08a875;
-        color: white;
-
-        border: none;
-        border-radius: 10px;
-
-        font-size: 13px;
-        font-weight: 800;
-
-        cursor: pointer;
-        transition: 0.2s;
-    }
-
-    .apply-button:hover {
-        background: #078d64;
-    }
-
-    /* =====================================================
-       SUMMARY GRID
-       ===================================================== */
-
-    .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px;
-        margin-bottom: 22px;
-    }
-
-    .summary-card {
-        background: white;
-        border: 1px solid #e7ecf1;
-        border-radius: 22px;
-        padding: 28px;
-
-        box-shadow:
-            0 5px 20px rgba(0, 0, 0, 0.04);
-    }
-
-    .summary-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 15px;
-    }
-
-    .summary-label {
-        font-size: 13px;
-        font-weight: 700;
-        color: #8b98ad;
-    }
-
-    .summary-icon {
-        font-size: 30px;
-    }
-
-    .summary-value {
-        font-size: 58px;
-        font-weight: 800;
-        margin: 8px 0;
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-    }
-
-    .summary-value.green {
-        color: #0bbd85;
-    }
-
-    .summary-percent {
-        font-size: 22px;
-        color: #8b98ad;
-    }
-
-    .summary-description {
-        color: #8b98ad;
-        font-size: 12px;
-        margin-top: 10px;
-        line-height: 1.6;
-    }
-
-    /* =====================================================
-       MOISTURE PROGRESS BAR
-       ===================================================== */
-
-    .moisture-bar {
-        width: 100%;
-        height: 13px;
-        background: #edf1f5;
-        border-radius: 30px;
-        overflow: hidden;
-        margin: 15px 0;
-    }
-
-    .moisture-progress {
-        height: 100%;
-        background: #0bbd85;
-        border-radius: 30px;
-        transition: width 0.5s ease;
-    }
-
-    .range-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 5px;
-        color: #8b98ad;
-        font-size: 12px;
-    }
-
-    .ideal {
-        color: #00956a;
-        font-weight: 700;
-    }
-
-    /* =====================================================
-       SECTION CARDS
-       ===================================================== */
 
     .log-card {
         background: white;
         border: 1px solid #e7ecf1;
         border-radius: 22px;
         padding: 28px;
-        margin-bottom: 22px;
-
-        box-shadow:
-            0 5px 20px rgba(0, 0, 0, 0.04);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+        margin-bottom: 20px;
     }
 
-    .section-header {
+    .log-filters {
         display: flex;
-        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
+    }
+
+    .log-select {
+        padding: 12px 15px;
+        border: 1px solid #e7ecf1;
+        border-radius: 12px;
+        background: white;
+        color: #0d1930;
+        font-size: 14px;
+        flex: 1;
+        min-width: 140px;
+    }
+
+    .export-button {
+        background: #08a875;
+        color: white;
+        border-radius: 12px;
+        padding: 13px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .summary-title {
+        color: #8b98ad;
+        font-size: 13px;
+    }
+
+    .summary-value {
+        color: #08a875;
+        font-size: 32px;
+        font-weight: 800;
+        margin-top: 10px;
     }
 
     .section-title {
-        font-size: 22px;
+        font-size: 19px;
         font-weight: 800;
+        margin-bottom: 15px;
     }
-
-    .section-description {
-        color: #8b98ad;
-        font-size: 13px;
-        margin-top: 5px;
-        line-height: 1.5;
-    }
-
-    .period-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        background: #edf9f5;
-        color: #008761;
-
-        padding: 9px 14px;
-        border-radius: 9px;
-
-        font-size: 12px;
-        font-weight: 800;
-        white-space: nowrap;
-    }
-
-    /* =====================================================
-       CHART
-       ===================================================== */
 
     .chart-container {
         position: relative;
-        width: 100%;
-        height: 340px;
-    }
-
-    .chart-error {
-        padding: 15px;
-        background: #fff0f0;
-        color: #b42318;
-        border-radius: 12px;
-        text-align: center;
-        font-size: 13px;
-        font-weight: 700;
-        margin-top: 15px;
-    }
-
-    /* =====================================================
-       ACTIVITY HISTORY
-       ===================================================== */
-
-    .activity-list {
-        display: flex;
-        flex-direction: column;
+        height: 320px;
     }
 
     .activity-item {
         display: flex;
+        justify-content: space-between;
         align-items: flex-start;
         gap: 15px;
-
-        padding: 20px 0;
-        border-bottom: 1px solid #e7ecf1;
-    }
-
-    .activity-item:first-child {
-        padding-top: 0;
+        padding: 16px 0;
+        border-bottom: 1px solid #eef1f4;
     }
 
     .activity-item:last-child {
         border-bottom: none;
-        padding-bottom: 0;
     }
 
-    .activity-icon {
-        width: 48px;
-        height: 48px;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 13px;
-        font-size: 23px;
-        flex-shrink: 0;
-    }
-
-    .activity-icon.irrigation {
-        background: #e8f4ff;
-    }
-
-    .activity-icon.fertilisation {
-        background: #edf9f5;
-    }
-
-    .activity-icon.mode {
-        background: #f2efff;
-    }
-
-    .activity-icon.other {
-        background: #edf1f5;
-    }
-
-    .activity-content {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .activity-title {
-        font-size: 15px;
-        font-weight: 800;
-        margin-bottom: 5px;
+    .activity-name {
+        font-weight: 700;
+        font-size: 14px;
     }
 
     .activity-detail {
-        font-size: 13px;
         color: #8b98ad;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
+        font-size: 13px;
+        margin-top: 5px;
     }
 
     .activity-time {
         color: #8b98ad;
         font-size: 12px;
-        text-align: right;
-        line-height: 1.7;
-        flex-shrink: 0;
+        white-space: nowrap;
     }
 
-    .status-badge {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 800;
-        margin-top: 8px;
-    }
-
-    .status-on {
-        background: #edf9f5;
-        color: #008761;
-    }
-
-    .status-off {
-        background: #fff0f0;
-        color: #d92d20;
-    }
-
-    /* =====================================================
-       EMPTY STATE
-       ===================================================== */
-
-    .empty-state {
-        text-align: center;
-        padding: 45px 20px;
-    }
-
-    .empty-icon {
-        font-size: 55px;
+    .live-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #078d64;
+        font-size: 13px;
+        font-weight: 700;
         margin-bottom: 20px;
     }
 
-    .empty-state h3 {
-        font-size: 20px;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
-
-    .empty-state p {
-        color: #8b98ad;
-        font-size: 13px;
-        line-height: 1.7;
-    }
-
-    /* =====================================================
-       EXPORT BUTTON
-       ===================================================== */
-
-    .export-row {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        margin-top: 25px;
-    }
-
-    .export-button {
-        min-height: 46px;
-        padding: 0 24px;
-
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-
+    .live-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
         background: #08a875;
-        color: white;
-
-        border: none;
-        border-radius: 10px;
-
-        font-size: 13px;
-        font-weight: 800;
-        text-decoration: none;
-
-        transition: 0.2s;
     }
 
-    .export-button:hover {
-        background: #078d64;
-        color: white;
+    .live-status.error {
+        color: #b42318;
     }
 
-    /* =====================================================
-       NO GARDEN
-       ===================================================== */
-
-    .no-garden-container {
-        min-height: 55vh;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .live-status.error .live-dot {
+        background: #b42318;
     }
 
-    .no-garden-card {
-        width: 100%;
-        max-width: 450px;
-
-        background: white;
-        padding: 40px;
-
-        text-align: center;
-        border-radius: 22px;
-        border: 1px solid #e7ecf1;
-
-        box-shadow:
-            0 5px 20px rgba(0, 0, 0, 0.04);
-    }
-
-    .no-garden-card h2 {
-        font-size: 25px;
-        margin-bottom: 10px;
-    }
-
-    .no-garden-card p {
+    .empty-message {
         color: #8b98ad;
-        line-height: 1.7;
-        margin-bottom: 25px;
+        font-size: 14px;
+        padding: 12px 0;
     }
-
-    .add-system-button {
-        display: block;
-        padding: 16px;
-
-        border-radius: 11px;
-        background: #08a875;
-        color: white;
-
-        font-weight: 800;
-        text-decoration: none;
-    }
-
-    .add-system-button:hover {
-        background: #078d64;
-        color: white;
-    }
-
-    /* =====================================================
-       MOBILE
-       ===================================================== */
 
     @media (max-width: 600px) {
 
         .log-container {
-            padding: 30px 15px 100px 15px;
+            padding: 30px 15px 100px;
         }
 
-        .page-heading h1 {
-            font-size: 26px;
+        .log-heading {
+            font-size: 25px;
         }
 
-        .filter-card,
-        .summary-card,
         .log-card {
             padding: 20px;
         }
 
-        .filter-form {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .filter-group {
-            width: 100%;
-            min-width: 0;
-            flex: auto;
-        }
-
-        .apply-button {
-            width: 100%;
-        }
-
         .summary-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .summary-card {
-            padding: 17px;
-        }
-
-        .summary-label {
-            font-size: 11px;
-        }
-
-        .summary-icon {
-            font-size: 23px;
+            gap: 10px;
         }
 
         .summary-value {
-            font-size: 35px;
-        }
-
-        .summary-percent {
-            font-size: 17px;
-        }
-
-        .summary-description {
-            font-size: 11px;
-        }
-
-        .range-row {
-            font-size: 9px;
-        }
-
-        .section-title {
-            font-size: 18px;
-        }
-
-        .period-badge {
-            font-size: 10px;
-            padding: 8px 10px;
+            font-size: 26px;
         }
 
         .chart-container {
@@ -585,46 +182,16 @@ Garden Log | EzGarden
         }
 
         .activity-item {
-            gap: 10px;
-        }
-
-        .activity-icon {
-            width: 40px;
-            height: 40px;
-            font-size: 19px;
-        }
-
-        .activity-title {
-            font-size: 13px;
-        }
-
-        .activity-detail {
-            font-size: 12px;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .activity-time {
-            font-size: 10px;
-            max-width: 80px;
+            white-space: normal;
         }
 
         .export-button {
             width: 100%;
-        }
-
-        .no-garden-card {
-            padding: 30px 20px;
-        }
-
-    }
-
-    @media (max-width: 360px) {
-
-        .summary-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .summary-value {
-            font-size: 45px;
         }
 
     }
@@ -638,893 +205,633 @@ Garden Log | EzGarden
 
 <div class="log-container">
 
-    <!-- =====================================================
-         PAGE HEADING
-    ====================================================== -->
+    <h1 class="log-heading">
+        📊 Garden Log
+    </h1>
 
-    <div class="page-heading">
+    <p class="log-subtitle">
+        Monitor soil moisture and garden activities.
+    </p>
 
-        <h1>Garden Log</h1>
+    {% if selected %}
 
-        <p>
-            Monitor your garden's soil moisture history,
-            irrigation, fertilisation and control activities.
-        </p>
+    <div class="live-status" id="liveStatus" role="status">
+        <span class="live-dot"></span>
+        <span id="liveStatusText">
+            Connecting to live updates...
+        </span>
+    </div>
+
+    {% endif %}
+
+
+    <!-- ==========================================
+         GARDEN AND DATE FILTERS
+         ========================================== -->
+
+    <div class="log-card">
+
+        <form method="GET" class="log-filters">
+
+            <select
+                name="garden"
+                class="log-select"
+                aria-label="Select garden"
+                onchange="this.form.submit()"
+            >
+
+                {% for garden in gardens %}
+
+                <option
+                    value="{{ garden.garden_code }}"
+                    {% if selected.pk == garden.pk %}
+                    selected
+                    {% endif %}
+                >
+                    {{ garden.name }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <select
+                name="days"
+                class="log-select"
+                aria-label="Select date range"
+                onchange="this.form.submit()"
+            >
+
+                <option value="1"
+                    {% if days == "1" %}selected{% endif %}
+                >
+                    Last 24 hours
+                </option>
+
+                <option value="7"
+                    {% if days == "7" %}selected{% endif %}
+                >
+                    Last 7 days
+                </option>
+
+                <option value="30"
+                    {% if days == "30" %}selected{% endif %}
+                >
+                    Last 30 days
+                </option>
+
+            </select>
+
+            {% if selected %}
+
+            <a
+                class="export-button"
+                href="{% url 'garden_log_csv' %}?garden={{ selected.garden_code|urlencode }}"
+            >
+                Download CSV
+            </a>
+
+            {% endif %}
+
+        </form>
 
     </div>
 
 
     {% if selected %}
 
-        <!-- ================================================
-             FILTER SECTION
-        ================================================= -->
 
-        <div class="filter-card">
+    <!-- ==========================================
+         SUMMARY CARDS
+         ========================================== -->
 
-            <form
-                method="GET"
-                action="{% url 'garden_log' %}"
-                class="filter-form"
+    <div class="summary-grid">
+
+        <div class="log-card">
+
+            <div class="summary-title">
+                Latest Logged Moisture
+            </div>
+
+            <div
+                class="summary-value"
+                id="latestMoisture"
             >
-
-                <div class="filter-group">
-
-                    <label
-                        for="gardenSelect"
-                        class="filter-label"
-                    >
-                        SELECT GARDEN
-                    </label>
-
-                    <select
-                        name="garden"
-                        id="gardenSelect"
-                        class="filter-select"
-                    >
-
-                        {% for garden in gardens %}
-
-                            <option
-                                value="{{ garden.garden_code }}"
-
-                                {% if garden.pk == selected.pk %}
-                                    selected
-                                {% endif %}
-                            >
-
-                                {{ garden.name }}
-
-                            </option>
-
-                        {% endfor %}
-
-                    </select>
-
-                </div>
-
-
-                <div class="filter-group">
-
-                    <label
-                        for="daysSelect"
-                        class="filter-label"
-                    >
-                        TIME PERIOD
-                    </label>
-
-                    <select
-                        name="days"
-                        id="daysSelect"
-                        class="filter-select"
-                    >
-
-                        <option
-                            value="1"
-                            {% if days == "1" %}
-                                selected
-                            {% endif %}
-                        >
-                            Last 24 Hours
-                        </option>
-
-                        <option
-                            value="7"
-                            {% if days == "7" %}
-                                selected
-                            {% endif %}
-                        >
-                            Last 7 Days
-                        </option>
-
-                        <option
-                            value="30"
-                            {% if days == "30" %}
-                                selected
-                            {% endif %}
-                        >
-                            Last 30 Days
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <button
-                    type="submit"
-                    class="apply-button"
-                >
-                    APPLY FILTER
-                </button>
-
-            </form>
-
-        </div>
-
-
-        <!-- ================================================
-             SUMMARY CARDS
-        ================================================= -->
-
-        <div class="summary-grid">
-
-            <!-- LATEST MOISTURE -->
-
-            <div class="summary-card">
-
-                <div class="summary-header">
-
-                    <span class="summary-label">
-                        LATEST SOIL MOISTURE
-                    </span>
-
-                    <span class="summary-icon">
-                        💧
-                    </span>
-
-                </div>
-
-
                 {% if latest_moisture is not None %}
-
-                    <div class="summary-value green">
-
-                        {{ latest_moisture }}
-
-                        <span class="summary-percent">
-                            %
-                        </span>
-
-                    </div>
-
-
-                    <div class="moisture-bar">
-
-                        <div
-                            class="moisture-progress"
-                            style="width: {{ latest_moisture }}%;"
-                        ></div>
-
-                    </div>
-
-
-                    <div class="range-row">
-
-                        <span>Dry</span>
-
-                        <span class="ideal">
-                            Ideal: 50% - 70%
-                        </span>
-
-                        <span>Wet</span>
-
-                    </div>
-
+                    {{ latest_moisture }}%
                 {% else %}
-
-                    <div class="summary-value">
-                        --
-                    </div>
-
-                    <div class="summary-description">
-                        No recorded sensor data.
-                    </div>
-
+                    —
                 {% endif %}
-
-                <div class="summary-description">
-                    Latest saved reading in selected period.
-                </div>
-
-            </div>
-
-
-            <!-- TOTAL READINGS -->
-
-            <div class="summary-card">
-
-                <div class="summary-header">
-
-                    <span class="summary-label">
-                        RECORDED READINGS
-                    </span>
-
-                    <span class="summary-icon">
-                        📊
-                    </span>
-
-                </div>
-
-                <div class="summary-value">
-
-                    {{ reading_count }}
-
-                </div>
-
-                <div class="summary-description">
-
-                    Soil moisture readings saved during
-                    the selected period.
-
-                </div>
-
-                <div class="summary-description">
-
-                    Sampling interval: approximately
-                    every 5 minutes.
-
-                </div>
-
             </div>
 
         </div>
 
-
-        <!-- ================================================
-             SOIL MOISTURE HISTORY CHART
-        ================================================= -->
 
         <div class="log-card">
 
-            <div class="section-header">
-
-                <div>
-
-                    <div class="section-title">
-                        Soil Moisture History
-                    </div>
-
-                    <div class="section-description">
-                        Recorded soil moisture percentage over time.
-                    </div>
-
-                </div>
-
-
-                <div class="period-badge">
-
-                    {% if days == "1" %}
-                        24 HOURS
-
-                    {% elif days == "7" %}
-                        7 DAYS
-
-                    {% else %}
-                        30 DAYS
-                    {% endif %}
-
-                </div>
-
+            <div class="summary-title">
+                Total Readings
             </div>
 
-
-            {% if reading_count > 0 %}
-
-                <div class="chart-container">
-
-                    <canvas
-                        id="moistureChart"
-                        role="img"
-                        aria-label="Soil moisture history"
-                    ></canvas>
-
-                </div>
-
-                <div
-                    id="chartError"
-                    class="chart-error"
-                    hidden
-                >
-                    Unable to load the chart.
-                    Please check your connection.
-                </div>
-
-            {% else %}
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">
-                        🌱
-                    </div>
-
-                    <h3>No Moisture History</h3>
-
-                    <p>
-                        No soil moisture readings have
-                        been recorded for this period.
-                    </p>
-
-                    <p>
-                        Readings will appear here when
-                        your ESP32 sends valid sensor data.
-                    </p>
-
-                </div>
-
-            {% endif %}
-
-        </div>
-
-
-        <!-- ================================================
-             ACTIVITY HISTORY
-        ================================================= -->
-
-        <div class="log-card">
-
-            <div class="section-header">
-
-                <div>
-
-                    <div class="section-title">
-                        Activity History
-                    </div>
-
-                    <div class="section-description">
-                        Irrigation, fertilisation and
-                        AUTO/MANUAL mode changes.
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {% if activities %}
-
-                <div class="activity-list">
-
-                    {% for activity in activities %}
-
-                        <div class="activity-item">
-
-                            <!-- ACTIVITY ICON -->
-
-                            {% if activity.event == "IRRIGATION" %}
-
-                                <div class="activity-icon irrigation">
-                                    💧
-                                </div>
-
-                            {% elif activity.event == "FERTILISATION" %}
-
-                                <div class="activity-icon fertilisation">
-                                    🌿
-                                </div>
-
-                            {% elif activity.event == "MODE" %}
-
-                                <div class="activity-icon mode">
-                                    ⚙️
-                                </div>
-
-                            {% else %}
-
-                                <div class="activity-icon other">
-                                    📋
-                                </div>
-
-                            {% endif %}
-
-
-                            <!-- ACTIVITY CONTENT -->
-
-                            <div class="activity-content">
-
-                                <div class="activity-title">
-
-                                    {% if activity.event == "IRRIGATION" %}
-
-                                        Irrigation
-
-                                    {% elif activity.event == "FERTILISATION" %}
-
-                                        Fertilisation
-
-                                    {% elif activity.event == "MODE" %}
-
-                                        Control Mode
-
-                                    {% else %}
-
-                                        {{ activity.event }}
-
-                                    {% endif %}
-
-                                </div>
-
-
-                                <div class="activity-detail">
-
-                                    {{ activity.detail }}
-
-                                </div>
-
-
-                                <!-- ON / OFF STATUS -->
-
-                                {% if activity.event == "IRRIGATION" or activity.event == "FERTILISATION" %}
-
-                                    {% if "started" in activity.detail %}
-
-                                        <span class="status-badge status-on">
-                                            ON
-                                        </span>
-
-                                    {% elif "stopped" in activity.detail %}
-
-                                        <span class="status-badge status-off">
-                                            OFF
-                                        </span>
-
-                                    {% endif %}
-
-                                {% endif %}
-
-                            </div>
-
-
-                            <!-- DATE AND TIME -->
-
-                            <div class="activity-time">
-
-                                <div>
-                                    {{ activity.recorded_at|date:"d M Y" }}
-                                </div>
-
-                                <div>
-                                    {{ activity.recorded_at|date:"H:i" }}
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">
-                        📋
-                    </div>
-
-                    <h3>No Activity Recorded</h3>
-
-                    <p>
-                        Irrigation, fertilisation and
-                        control mode changes will
-                        appear here automatically.
-                    </p>
-
-                </div>
-
-            {% endif %}
-
-        </div>
-
-
-        <!-- ================================================
-             CSV EXPORT
-        ================================================= -->
-
-        <div class="export-row">
-
-            <a
-                href="{% url 'garden_log_csv' %}?garden={{ selected.garden_code|urlencode }}"
-                class="export-button"
+            <div
+                class="summary-value"
+                id="readingCount"
             >
-
-                ⬇ DOWNLOAD CSV REPORT
-
-            </a>
+                {{ reading_count }}
+            </div>
 
         </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         MOISTURE CHART
+         ========================================== -->
+
+    <div class="log-card">
+
+        <h2 class="section-title">
+            🌱 Soil Moisture History
+        </h2>
+
+        <div class="chart-container">
+
+            <canvas
+                id="moistureChart"
+                aria-label="Soil moisture history"
+            ></canvas>
+
+        </div>
+
+        <p
+            id="emptyChart"
+            class="empty-message"
+            hidden
+        >
+            No moisture readings recorded yet.
+        </p>
+
+    </div>
+
+
+    <!-- ==========================================
+         ACTIVITY LOG
+         ========================================== -->
+
+    <div class="log-card">
+
+        <h2 class="section-title">
+            📝 Recent Activities
+        </h2>
+
+        <div id="activityList">
+
+            {% for item in activities %}
+
+            <div class="activity-item">
+
+                <div>
+
+                    <div class="activity-name">
+                        {{ item.event }}
+                    </div>
+
+                    <div class="activity-detail">
+                        {{ item.detail }}
+                    </div>
+
+                </div>
+
+                <div class="activity-time">
+                    {{ item.recorded_at|date:"d M Y, H:i" }}
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <p class="empty-message">
+                No activity recorded in this period.
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    {{ chart_data|json_script:"initial-moisture-data" }}
+    {{ selected.garden_code|json_script:"selected-garden-code" }}
+    {{ days|json_script:"selected-days" }}
 
 
     {% else %}
 
-        <!-- ================================================
-             NO GARDEN
-        ================================================= -->
+    <div class="log-card">
 
-        <div class="no-garden-container">
+        <p class="empty-message">
+            No gardens found. Add a garden to begin logging.
+        </p>
 
-            <div class="no-garden-card">
-
-                <div class="empty-icon">
-                    🌱
-                </div>
-
-                <h2>Add Your EzGarden</h2>
-
-                <p>
-                    No EzGarden system has been added yet.
-                    Add your garden to start monitoring
-                    soil moisture and activity history.
-                </p>
-
-                <a
-                    href="{% url 'add_garden' %}"
-                    class="add-system-button"
-                >
-
-                    + ADD GARDEN
-
-                </a>
-
-            </div>
-
-        </div>
+    </div>
 
     {% endif %}
 
 </div>
-
-
-<!-- =====================================================
-     DJANGO CHART DATA
-====================================================== -->
-
-{{ chart_data|json_script:"moisture-chart-data" }}
 
 {% endblock %}
 
 
 {% block extra_js %}
 
-<!-- =====================================================
-     CHART.JS
-====================================================== -->
+{% if selected %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <script>
 
-    /*
-    ========================================================
-    GARDEN LOG JAVASCRIPT
-    ========================================================
-    */
+document.addEventListener("DOMContentLoaded", function () {
 
-    document.addEventListener(
-        "DOMContentLoaded",
-        function () {
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
 
-            /*
-            ====================================================
-            AUTO APPLY FILTERS
-            ====================================================
-            */
+    const REFRESH_INTERVAL = 5000;
 
-            const gardenSelect =
-                document.getElementById(
-                    "gardenSelect"
-                );
+    const gardenCode = JSON.parse(
+        document.getElementById(
+            "selected-garden-code"
+        ).textContent
+    );
 
-            const daysSelect =
-                document.getElementById(
-                    "daysSelect"
-                );
+    const days = JSON.parse(
+        document.getElementById(
+            "selected-days"
+        ).textContent
+    );
 
+    const liveStatus = document.getElementById(
+        "liveStatus"
+    );
 
-            if (gardenSelect) {
+    const liveStatusText = document.getElementById(
+        "liveStatusText"
+    );
 
-                gardenSelect.addEventListener(
-                    "change",
-                    function () {
+    const moistureElement = document.getElementById(
+        "latestMoisture"
+    );
 
-                        this.form.submit();
+    const readingCountElement = document.getElementById(
+        "readingCount"
+    );
 
-                    }
-                );
+    const activityList = document.getElementById(
+        "activityList"
+    );
 
-            }
+    const emptyChart = document.getElementById(
+        "emptyChart"
+    );
 
+    const initialData = JSON.parse(
+        document.getElementById(
+            "initial-moisture-data"
+        ).textContent
+    );
 
-            if (daysSelect) {
+    let moistureChart = null;
+    let isFetching = false;
 
-                daysSelect.addEventListener(
-                    "change",
-                    function () {
 
-                        this.form.submit();
+    // ==========================================
+    // STATUS DISPLAY
+    // ==========================================
 
-                    }
-                );
+    function updateStatus(message, error = false) {
 
-            }
+        liveStatusText.textContent = message;
 
+        liveStatus.classList.toggle(
+            "error",
+            error
+        );
 
-            /*
-            ====================================================
-            GET CHART ELEMENTS
-            ====================================================
-            */
+    }
 
-            const canvas =
-                document.getElementById(
-                    "moistureChart"
-                );
 
-            const chartDataElement =
-                document.getElementById(
-                    "moisture-chart-data"
-                );
+    // ==========================================
+    // CHART
+    // ==========================================
 
-            const chartError =
-                document.getElementById(
-                    "chartError"
-                );
+    function updateChart(data) {
 
+        emptyChart.hidden = data.length > 0;
 
-            if (!canvas || !chartDataElement) {
-                return;
-            }
+        if (!window.Chart) {
 
+            emptyChart.hidden = false;
 
-            /*
-            ====================================================
-            READ DJANGO CHART DATA
-            ====================================================
-            */
+            emptyChart.textContent =
+                "Chart library unavailable. Check your internet connection.";
 
-            let chartData = [];
+            return;
+        }
 
-            try {
+        const labels = data.map(
+            item => item.time
+        );
 
-                chartData = JSON.parse(
-                    chartDataElement.textContent
-                );
+        const values = data.map(
+            item => item.moisture
+        );
 
-            } catch (error) {
+        if (moistureChart) {
 
-                console.error(
-                    "Invalid chart data:",
-                    error
-                );
+            moistureChart.data.labels = labels;
 
-                if (chartError) {
-                    chartError.hidden = false;
-                }
+            moistureChart.data.datasets[0].data =
+                values;
 
-                return;
-            }
+            moistureChart.update("none");
 
+            return;
+        }
 
-            if (
-                !Array.isArray(chartData) ||
-                chartData.length === 0
-            ) {
-                return;
-            }
+        const canvas = document.getElementById(
+            "moistureChart"
+        );
 
+        moistureChart = new Chart(canvas, {
 
-            /*
-            ====================================================
-            CHECK CHART.JS
-            ====================================================
-            */
+            type: "line",
 
-            if (typeof Chart === "undefined") {
+            data: {
 
-                console.error(
-                    "Chart.js is not available."
-                );
+                labels: labels,
 
-                if (chartError) {
-                    chartError.hidden = false;
-                }
+                datasets: [{
 
-                return;
-            }
+                    label: "Soil Moisture (%)",
 
+                    data: values,
 
-            /*
-            ====================================================
-            PREPARE DATA
-            ====================================================
-            */
+                    borderColor: "#08a875",
 
-            const labels = chartData.map(
-                item => item.time
-            );
+                    backgroundColor:
+                        "rgba(8,168,117,0.12)",
 
-            const moistureValues = chartData.map(
-                item => item.moisture
-            );
+                    fill: true,
 
+                    tension: 0.3,
 
-            /*
-            ====================================================
-            CREATE CHART
-            ====================================================
-            */
+                    pointRadius: 2,
 
-            new Chart(
-                canvas,
-                {
+                    borderWidth: 2
 
-                    type: "line",
+                }]
 
-                    data: {
+            },
 
-                        labels: labels,
+            options: {
 
-                        datasets: [
+                responsive: true,
 
-                            {
+                maintainAspectRatio: false,
 
-                                label: "Soil Moisture",
+                animation: false,
 
-                                data: moistureValues,
+                scales: {
 
-                                borderColor: "#0bbd85",
+                    y: {
 
-                                backgroundColor:
-                                    "rgba(11, 189, 133, 0.10)",
+                        min: 0,
 
-                                borderWidth: 3,
+                        max: 100,
 
-                                tension: 0.3,
-
-                                fill: true,
-
-                                pointRadius: 0,
-
-                                pointHoverRadius: 5,
-
-                                pointHoverBackgroundColor:
-                                    "#0bbd85",
-
-                                pointHoverBorderColor:
-                                    "#ffffff",
-
-                                pointHoverBorderWidth: 2,
-
-                                spanGaps: false
-
-                            }
-
-                        ]
+                        title: {
+                            display: true,
+                            text: "Moisture (%)"
+                        }
 
                     },
 
-                    options: {
+                    x: {
 
-                        responsive: true,
-
-                        maintainAspectRatio: false,
-
-                        interaction: {
-
-                            mode: "index",
-
-                            intersect: false
-
-                        },
-
-                        plugins: {
-
-                            legend: {
-
-                                display: false
-
-                            },
-
-                            tooltip: {
-
-                                backgroundColor: "#263445",
-
-                                padding: 12,
-
-                                displayColors: false,
-
-                                callbacks: {
-
-                                    label: function (context) {
-
-                                        return (
-                                            "Soil Moisture: " +
-                                            context.parsed.y +
-                                            "%"
-                                        );
-
-                                    }
-
-                                }
-
-                            }
-
-                        },
-
-                        scales: {
-
-                            x: {
-
-                                grid: {
-
-                                    display: false
-
-                                },
-
-                                ticks: {
-
-                                    color: "#8b98ad",
-
-                                    maxTicksLimit: 6,
-
-                                    maxRotation: 0,
-
-                                    autoSkip: true
-
-                                }
-
-                            },
-
-                            y: {
-
-                                min: 0,
-
-                                max: 100,
-
-                                ticks: {
-
-                                    stepSize: 20,
-
-                                    color: "#8b98ad",
-
-                                    callback: function (value) {
-
-                                        return value + "%";
-
-                                    }
-
-                                },
-
-                                grid: {
-
-                                    color: "#edf1f5"
-
-                                }
-
-                            }
-
+                        ticks: {
+                            maxTicksLimit: 7
                         }
 
                     }
 
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // ACTIVITY DISPLAY
+    // ==========================================
+
+    function updateActivities(activities) {
+
+        activityList.replaceChildren();
+
+        if (activities.length === 0) {
+
+            const message = document.createElement("p");
+
+            message.className = "empty-message";
+
+            message.textContent =
+                "No activity recorded in this period.";
+
+            activityList.appendChild(message);
+
+            return;
+        }
+
+        activities.forEach(function (item) {
+
+            const row = document.createElement("div");
+
+            row.className = "activity-item";
+
+            const information = document.createElement("div");
+
+            const name = document.createElement("div");
+
+            name.className = "activity-name";
+
+            name.textContent = item.event;
+
+            const detail = document.createElement("div");
+
+            detail.className = "activity-detail";
+
+            detail.textContent = item.detail;
+
+            const time = document.createElement("div");
+
+            time.className = "activity-time";
+
+            time.textContent = item.time;
+
+            information.appendChild(name);
+
+            information.appendChild(detail);
+
+            row.appendChild(information);
+
+            row.appendChild(time);
+
+            activityList.appendChild(row);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // FETCH LIVE LOG DATA
+    // ==========================================
+
+    async function refreshGardenLog() {
+
+        if (isFetching || document.hidden) {
+            return;
+        }
+
+        isFetching = true;
+
+        try {
+
+            const params = new URLSearchParams({
+
+                garden: gardenCode,
+
+                days: days
+
+            });
+
+            const response = await fetch(
+                "{% url 'garden_log_live' %}?" + params.toString(),
+                {
+                    cache: "no-store",
+                    credentials: "same-origin"
                 }
             );
+
+            if (!response.ok) {
+                throw new Error(
+                    "HTTP " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            if (data.success !== true) {
+                throw new Error("Invalid response");
+            }
+
+
+            // UPDATE MOISTURE
+
+            moistureElement.textContent =
+                data.latest_moisture !== null
+                    ? data.latest_moisture + "%"
+                    : "—";
+
+
+            // UPDATE READING COUNT
+
+            readingCountElement.textContent =
+                data.reading_count;
+
+
+            // UPDATE CHART
+
+            updateChart(data.chart_data);
+
+
+            // UPDATE ACTIVITIES
+
+            updateActivities(data.activities);
+
+
+            // UPDATE STATUS
+
+            updateStatus(
+                "Live • Updated " + data.updated_at
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Garden Log update failed:",
+                error
+            );
+
+            updateStatus(
+                "Connection lost • Retrying...",
+                true
+            );
+
+        } finally {
+
+            isFetching = false;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // START LIVE UPDATES
+    // ==========================================
+
+    updateChart(initialData);
+
+    refreshGardenLog();
+
+    setInterval(
+        refreshGardenLog,
+        REFRESH_INTERVAL
+    );
+
+
+    // REFRESH WHEN USER RETURNS TO PAGE
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (!document.hidden) {
+                refreshGardenLog();
+            }
 
         }
     );
 
+});
+
 </script>
+
+{% endif %}
 
 {% endblock %}
