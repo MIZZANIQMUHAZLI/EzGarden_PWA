@@ -1,3 +1,5 @@
+
+from django.utils import timezone
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
@@ -53,7 +55,6 @@ class Garden(models.Model):
         ("MANUAL", "Manual"),
     ]
 
-
     # --------------------------------------------------------
     # OWNER
     # --------------------------------------------------------
@@ -63,7 +64,6 @@ class Garden(models.Model):
         on_delete=models.CASCADE,
         related_name="gardens"
     )
-
 
     # --------------------------------------------------------
     # GARDEN INFORMATION
@@ -77,7 +77,6 @@ class Garden(models.Model):
         max_length=50,
         unique=True
     )
-
 
     # --------------------------------------------------------
     # SOIL SENSOR
@@ -102,7 +101,6 @@ class Garden(models.Model):
         blank=True
     )
 
-
     # --------------------------------------------------------
     # IRRIGATION SETTINGS
     # --------------------------------------------------------
@@ -117,7 +115,6 @@ class Garden(models.Model):
         choices=IRRIGATION_FREQUENCY_CHOICES,
         default="daily"
     )
-
 
     # --------------------------------------------------------
     # FERTILISATION SETTINGS
@@ -139,7 +136,6 @@ class Garden(models.Model):
         default="monthly"
     )
 
-
     # --------------------------------------------------------
     # CONTROL MODE
     # --------------------------------------------------------
@@ -150,36 +146,37 @@ class Garden(models.Model):
         default="AUTO"
     )
 
-
     # --------------------------------------------------------
     # MANUAL PUMP COMMANDS
     # --------------------------------------------------------
 
     # Manual command for irrigation / water pump
+
     manual_irrigation = models.BooleanField(
         default=False
     )
 
     # Manual command for fertiliser pump
+
     manual_fertiliser = models.BooleanField(
         default=False
     )
-
 
     # --------------------------------------------------------
     # ACTUAL PUMP STATUS
     # --------------------------------------------------------
 
     # Actual irrigation pump status reported by ESP32
+
     irrigation_status = models.BooleanField(
         default=False
     )
 
     # Actual fertiliser pump status reported by ESP32
+
     fertiliser_status = models.BooleanField(
         default=False
     )
-
 
     # --------------------------------------------------------
     # SCHEDULE TRIGGERS
@@ -192,7 +189,6 @@ class Garden(models.Model):
     fertiliser_trigger_id = models.PositiveIntegerField(
         default=0
     )
-
 
     # --------------------------------------------------------
     # LAST SCHEDULE EXECUTION
@@ -208,7 +204,6 @@ class Garden(models.Model):
         blank=True
     )
 
-
     # --------------------------------------------------------
     # HARDWARE
     # --------------------------------------------------------
@@ -216,7 +211,6 @@ class Garden(models.Model):
     hardware_connected = models.BooleanField(
         default=False
     )
-
 
     # --------------------------------------------------------
     # CREATED / UPDATED
@@ -229,7 +223,6 @@ class Garden(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True
     )
-
 
     def __str__(self):
         return f"{self.name} ({self.garden_code})"
@@ -301,3 +294,112 @@ class CoHostInvitation(models.Model):
             f"Invitation for "
             f"{self.garden.name}"
         )
+
+
+# ============================================================
+# SOIL MOISTURE LOG
+# ============================================================
+#
+# Stores soil moisture readings over time.
+#
+# views.py records a valid reading approximately
+# once every 5 minutes.
+#
+# ============================================================
+
+class MoistureLog(models.Model):
+
+    garden = models.ForeignKey(
+        Garden,
+        on_delete=models.CASCADE,
+        related_name="moisture_logs"
+    )
+
+    moisture = models.PositiveSmallIntegerField()
+
+    recorded_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+    class Meta:
+
+        ordering = [
+            "-recorded_at"
+        ]
+
+        indexes = [
+            models.Index(
+                fields=[
+                    "garden",
+                    "-recorded_at"
+                ]
+            )
+        ]
+
+    def __str__(self):
+
+        return (
+            f"{self.garden.name} - "
+            f"{self.moisture}% - "
+            f"{self.recorded_at}"
+        )
+
+
+# ============================================================
+# ACTIVITY LOG
+# ============================================================
+#
+# Stores:
+# - Irrigation ON/OFF events
+# - Fertilisation ON/OFF events
+# - AUTO/MANUAL mode changes
+#
+# ============================================================
+
+class ActivityLog(models.Model):
+
+    garden = models.ForeignKey(
+        Garden,
+        on_delete=models.CASCADE,
+        related_name="activity_logs"
+    )
+
+    event = models.CharField(
+        max_length=30
+    )
+
+    detail = models.CharField(
+        max_length=120
+    )
+
+    recorded_at = models.DateTimeField(
+        default=timezone.now
+    )
+
+    class Meta:
+
+        ordering = [
+            "-recorded_at"
+        ]
+
+        indexes = [
+            models.Index(
+                fields=[
+                    "garden",
+                    "-recorded_at"
+                ]
+            )
+        ]
+
+    def __str__(self):
+
+        return (
+            f"{self.garden.name} - "
+            f"{self.event} - "
+            f"{self.detail}"
+        )
+
+
+# ============================================================
+# END OF EZGARDEN MODELS.PY
+# ============================================================

@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -8,18 +9,13 @@
 
     <meta charset="UTF-8">
 
-
     <!-- ==================================================
          RESPONSIVE
          ================================================== -->
 
     <meta
         name="viewport"
-        content="
-            width=device-width,
-            initial-scale=1.0,
-            viewport-fit=cover
-        "
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     >
 
 
@@ -32,12 +28,10 @@
         content="#08a875"
     >
 
-
     <meta
         name="application-name"
         content="EzGarden"
     >
-
 
     <meta
         name="description"
@@ -54,12 +48,10 @@
         content="yes"
     >
 
-
     <meta
         name="apple-mobile-web-app-status-bar-style"
         content="default"
     >
-
 
     <meta
         name="apple-mobile-web-app-title"
@@ -108,7 +100,6 @@
     </title>
 
 
-
     <!-- ==================================================
          GLOBAL CSS
          ================================================== -->
@@ -116,27 +107,17 @@
     <style>
 
         * {
-
             box-sizing: border-box;
-
             margin: 0;
-
             padding: 0;
-
         }
-
 
         html {
-
             min-height: 100%;
-
         }
 
-
         body {
-
             min-height: 100vh;
-
             min-height: 100dvh;
 
             font-family:
@@ -144,39 +125,24 @@
                 Helvetica,
                 sans-serif;
 
-            background:
-                #f5f7f9;
-
-            color:
-                #0d1930;
-
+            background: #f5f7f9;
+            color: #0d1930;
         }
-
 
         a {
-
             text-decoration: none;
-
             color: inherit;
-
         }
-
 
         button,
         input,
         select {
-
             font-family: inherit;
-
         }
-
 
         button {
-
             cursor: pointer;
-
         }
-
 
 
         /* =================================================
@@ -184,26 +150,17 @@
            ================================================= */
 
         .top-header {
-
             height: 85px;
-
             background: white;
 
             border-bottom:
                 1px solid #e6ebef;
 
-
             display: flex;
-
             align-items: center;
+            justify-content: space-between;
 
-            justify-content:
-                space-between;
-
-
-            padding:
-                0 25px;
-
+            padding: 0 25px;
 
             padding-left:
                 max(
@@ -211,90 +168,56 @@
                     env(safe-area-inset-left)
                 );
 
-
             padding-right:
                 max(
                     25px,
                     env(safe-area-inset-right)
                 );
-
         }
-
 
         .brand {
-
             display: flex;
-
             align-items: center;
-
             gap: 12px;
-
+            min-width: 0;
         }
-
 
         .brand-logo {
-
             width: 48px;
-
             height: 48px;
+            flex-shrink: 0;
 
             border-radius: 50%;
-
-            background:
-                #09b77d;
+            background: #09b77d;
 
             display: flex;
-
             align-items: center;
-
-            justify-content:
-                center;
+            justify-content: center;
 
             font-size: 24px;
-
         }
-
 
         .brand-name {
-
             font-size: 22px;
-
             font-weight: 800;
-
         }
-
 
         .brand-subtitle {
-
             font-size: 12px;
-
             color: #8b97aa;
-
         }
-
 
         .connection-status {
+            background: #e8fbf4;
+            color: #00825d;
 
-            background:
-                #e8fbf4;
+            padding: 9px 16px;
+            border-radius: 30px;
 
-            color:
-                #00825d;
-
-            padding:
-                9px 16px;
-
-            border-radius:
-                30px;
-
-            font-size:
-                13px;
-
-            font-weight:
-                700;
-
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
         }
-
 
 
         /* =================================================
@@ -302,64 +225,31 @@
            ================================================= */
 
         .message-wrapper {
-
             max-width: 600px;
-
-            margin:
-                15px auto;
-
-            padding:
-                0 20px;
-
+            margin: 15px auto;
+            padding: 0 20px;
         }
-
 
         .message {
-
-            padding:
-                13px 16px;
-
-            border-radius:
-                10px;
-
-            margin-bottom:
-                10px;
-
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
         }
-
 
         .message.success {
-
-            background:
-                #e5f8ef;
-
-            color:
-                #007b55;
-
+            background: #e5f8ef;
+            color: #007b55;
         }
-
 
         .message.error {
-
-            background:
-                #ffe8e8;
-
-            color:
-                #b42318;
-
+            background: #ffe8e8;
+            color: #b42318;
         }
-
 
         .message.warning {
-
-            background:
-                #fff4d9;
-
-            color:
-                #8a6100;
-
+            background: #fff4d9;
+            color: #8a6100;
         }
-
 
 
         /* =================================================
@@ -367,29 +257,15 @@
            ================================================= */
 
         .page-content {
-
-            min-height:
-                calc(
-                    100vh - 85px
-                );
-
-
-            min-height:
-                calc(
-                    100dvh - 85px
-                );
-
+            min-height: calc(100vh - 85px);
+            min-height: calc(100dvh - 85px);
 
             padding-bottom:
                 calc(
                     100px +
-                    env(
-                        safe-area-inset-bottom
-                    )
+                    env(safe-area-inset-bottom)
                 );
-
         }
-
 
 
         /* =================================================
@@ -397,160 +273,155 @@
            ================================================= */
 
         .bottom-nav {
-
             position: fixed;
 
             bottom: 0;
-
             left: 50%;
 
-            transform:
-                translateX(-50%);
+            transform: translateX(-50%);
 
             width: 100%;
+            max-width: 500px;
 
-            max-width:
-                500px;
+            min-height: 80px;
 
-            min-height:
-                80px;
-
-            background:
-                white;
+            background: white;
 
             border-top:
                 1px solid #e8edf2;
 
             display: flex;
 
-            z-index:
-                1000;
+            z-index: 1000;
 
             box-shadow:
                 0 -5px 25px
-                rgba(
-                    0,
-                    0,
-                    0,
-                    0.05
-                );
+                rgba(0, 0, 0, 0.05);
 
             padding-bottom:
-                env(
-                    safe-area-inset-bottom
-                );
-
+                env(safe-area-inset-bottom);
         }
 
-
         .nav-item {
-
             flex: 1;
+            min-width: 0;
 
             display: flex;
+            flex-direction: column;
 
-            flex-direction:
-                column;
-
-            align-items:
-                center;
-
-            justify-content:
-                center;
+            align-items: center;
+            justify-content: center;
 
             gap: 5px;
 
-            color:
-                #8c99ad;
+            color: #8c99ad;
 
-            font-size:
-                12px;
+            font-size: 12px;
+            font-weight: 600;
 
-            font-weight:
-                600;
-
+            transition: color 0.2s ease;
         }
-
 
         .nav-icon {
+            font-size: 22px;
 
-            font-size:
-                22px;
-
+            transition:
+                transform 0.2s ease;
         }
-
 
         .nav-item:hover {
-
-            color:
-                #08a875;
-
+            color: #08a875;
         }
 
+
+        /* =================================================
+           ACTIVE NAVIGATION
+           ================================================= */
+
+        .nav-item.active {
+            color: #08a875;
+            font-weight: 800;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: translateY(-2px);
+        }
+
+        .nav-item:focus-visible {
+            outline: 2px solid #08a875;
+            outline-offset: -4px;
+            border-radius: 8px;
+        }
 
 
         /* =================================================
            MOBILE
            ================================================= */
 
-        @media (
-            max-width: 600px
-        ) {
-
+        @media (max-width: 600px) {
 
             .top-header {
-
-                height:
-                    75px;
-
+                height: 75px;
 
                 padding-left:
                     max(
                         15px,
-                        env(
-                            safe-area-inset-left
-                        )
+                        env(safe-area-inset-left)
                     );
-
 
                 padding-right:
                     max(
                         15px,
-                        env(
-                            safe-area-inset-right
-                        )
+                        env(safe-area-inset-right)
                     );
-
             }
-
 
             .brand-logo {
-
-                width:
-                    42px;
-
-                height:
-                    42px;
-
+                width: 42px;
+                height: 42px;
             }
-
 
             .brand-name {
-
-                font-size:
-                    19px;
-
+                font-size: 19px;
             }
 
+            .connection-status {
+                padding: 7px 11px;
+                font-size: 11px;
+            }
+
+        }
+
+
+        /* =================================================
+           SMALL MOBILE DEVICES
+           ================================================= */
+
+        @media (max-width: 360px) {
+
+            .nav-item {
+                font-size: 11px;
+            }
+
+            .nav-icon {
+                font-size: 20px;
+            }
+
+            .brand {
+                gap: 8px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .brand-subtitle {
+                font-size: 10px;
+            }
 
             .connection-status {
-
-                padding:
-                    7px 11px;
-
-                font-size:
-                    11px;
-
+                font-size: 10px;
+                padding: 7px 9px;
             }
 
         }
@@ -565,13 +436,11 @@
     {% block extra_css %}
     {% endblock %}
 
-
 </head>
 
 
 
 <body>
-
 
 
     <!-- ==================================================
@@ -580,54 +449,32 @@
 
     {% block header %}
 
-
         {% if user.is_authenticated %}
 
-
             <header class="top-header">
-
 
                 <a
                     href="{% url 'home' %}"
                     class="brand"
                 >
 
-
-                    <div
-                        class="brand-logo"
-                    >
-
+                    <div class="brand-logo">
                         🌿
-
                     </div>
-
 
                     <div>
 
-
-                        <div
-                            class="brand-name"
-                        >
-
+                        <div class="brand-name">
                             EzGarden
-
                         </div>
 
-
-                        <div
-                            class="brand-subtitle"
-                        >
-
+                        <div class="brand-subtitle">
                             Smart Garden Link
-
                         </div>
-
 
                     </div>
 
-
                 </a>
-
 
 
                 <div
@@ -637,12 +484,9 @@
                     ● Checking...
                 </div>
 
-
             </header>
 
-
         {% endif %}
-
 
     {% endblock %}
 
@@ -654,32 +498,21 @@
 
     {% if messages %}
 
-
-        <div
-            class="message-wrapper"
-        >
-
+        <div class="message-wrapper">
 
             {% for message in messages %}
 
-
                 <div
-                    class="
-                        message
-                        {{ message.tags }}
-                    "
+                    class="message {{ message.tags }}"
                 >
 
                     {{ message }}
 
                 </div>
 
-
             {% endfor %}
 
-
         </div>
-
 
     {% endif %}
 
@@ -689,14 +522,10 @@
          PAGE CONTENT
          ================================================== -->
 
-    <main
-        class="page-content"
-    >
-
+    <main class="page-content">
 
         {% block content %}
         {% endblock %}
-
 
     </main>
 
@@ -704,80 +533,112 @@
 
     <!-- ==================================================
          BOTTOM NAVIGATION
+         HOME | SCENES | LOG | PROFILE
          ================================================== -->
 
     {% block navigation %}
 
-
         {% if user.is_authenticated %}
-
 
             <nav
                 class="bottom-nav"
+                aria-label="Main navigation"
             >
 
-
-                <!-- HOME -->
+                <!-- ======================================
+                     HOME
+                     ====================================== -->
 
                 <a
                     href="{% url 'home' %}"
-                    class="nav-item"
+                    class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                    {% if request.resolver_match.url_name == 'home' %}
+                        aria-current="page"
+                    {% endif %}
                 >
 
-                    <span
-                        class="nav-icon"
-                    >
+                    <span class="nav-icon">
                         🏡
                     </span>
 
-                    Home
+                    <span>
+                        Home
+                    </span>
 
                 </a>
 
 
-
-                <!-- SCENES -->
+                <!-- ======================================
+                     SCENES
+                     ====================================== -->
 
                 <a
                     href="{% url 'scenes' %}"
-                    class="nav-item"
+                    class="nav-item {% if request.resolver_match.url_name == 'scenes' %}active{% endif %}"
+                    {% if request.resolver_match.url_name == 'scenes' %}
+                        aria-current="page"
+                    {% endif %}
                 >
 
-                    <span
-                        class="nav-icon"
-                    >
+                    <span class="nav-icon">
                         ⚡
                     </span>
 
-                    Scenes
+                    <span>
+                        Scenes
+                    </span>
 
                 </a>
 
 
+                <!-- ======================================
+                     GARDEN LOG - NEW
+                     ====================================== -->
 
-                <!-- PROFILE -->
+                <a
+                    href="{% url 'garden_log' %}"
+                    class="nav-item {% if request.resolver_match.url_name == 'garden_log' %}active{% endif %}"
+                    {% if request.resolver_match.url_name == 'garden_log' %}
+                        aria-current="page"
+                    {% endif %}
+                >
+
+                    <span class="nav-icon">
+                        📊
+                    </span>
+
+                    <span>
+                        Log
+                    </span>
+
+                </a>
+
+
+                <!-- ======================================
+                     PROFILE
+                     ====================================== -->
 
                 <a
                     href="{% url 'profile' %}"
-                    class="nav-item"
+                    class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                    {% if request.resolver_match.url_name == 'profile' %}
+                        aria-current="page"
+                    {% endif %}
                 >
 
-                    <span
-                        class="nav-icon"
-                    >
+                    <span class="nav-icon">
                         👤
                     </span>
 
-                    Profile
+                    <span>
+                        Profile
+                    </span>
 
                 </a>
 
-
             </nav>
 
-
         {% endif %}
-
 
     {% endblock %}
 
@@ -793,214 +654,245 @@
 
 
     <!-- ==================================================
-         SERVICE WORKER
+         ESP32 CONNECTION STATUS
          ================================================== -->
 
     <script>
-document.addEventListener("DOMContentLoaded", function () {
 
-    const connectionStatus =
-        document.getElementById("hardwareConnectionStatus");
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
 
-    if (!connectionStatus) {
-        return;
-    }
+                const connectionStatus =
+                    document.getElementById(
+                        "hardwareConnectionStatus"
+                    );
 
-
-    // ==========================================
-    // GET CURRENT GARDEN CODE
-    // ==========================================
-
-    function getGardenCode() {
-
-    // 1. Garden selected by Django on pages such as Scenes
-    const djangoGardenCode = "{{ selected.garden_code|default:''|escapejs }}";
-
-    if (djangoGardenCode) {
-        localStorage.setItem(
-            "selectedGardenCode",
-            djangoGardenCode
-        );
-
-        return djangoGardenCode;
-    }
+                if (!connectionStatus) {
+                    return;
+                }
 
 
-    // 2. Try URL query
-    const params =
-        new URLSearchParams(window.location.search);
+                // ==========================================
+                // GET CURRENT GARDEN CODE
+                // ==========================================
 
-    const gardenFromURL =
-        params.get("garden");
+                function getGardenCode() {
 
-    if (gardenFromURL) {
-        localStorage.setItem(
-            "selectedGardenCode",
-            gardenFromURL
-        );
+                    // 1. Garden selected by Django
+                    // on pages such as Scenes or Log.
 
-        return gardenFromURL;
-    }
+                    const djangoGardenCode =
+                        "{{ selected.garden_code|default:''|escapejs }}";
 
+                    if (djangoGardenCode) {
 
-    // 3. Try selected garden HTML element
-    const selectedGarden =
-        document.querySelector(
-            "[data-garden-code].selected, " +
-            "[data-garden-code][aria-selected='true']"
-        );
+                        localStorage.setItem(
+                            "selectedGardenCode",
+                            djangoGardenCode
+                        );
 
-    if (
-        selectedGarden &&
-        selectedGarden.dataset.gardenCode
-    ) {
-        localStorage.setItem(
-            "selectedGardenCode",
-            selectedGarden.dataset.gardenCode
-        );
+                        return djangoGardenCode;
 
-        return selectedGarden.dataset.gardenCode;
-    }
-
-
-    // 4. Use the last selected garden
-    const storedGarden =
-        localStorage.getItem(
-            "selectedGardenCode"
-        );
-
-    if (storedGarden) {
-        return storedGarden;
-    }
-
-
-    return null;
-}
-
-
-    // ==========================================
-    // BADGE DISPLAY
-    // ==========================================
-
-    function showConnected() {
-
-        connectionStatus.textContent =
-            "● Connected";
-
-        connectionStatus.style.background =
-            "#e8fbf4";
-
-        connectionStatus.style.color =
-            "#00825d";
-    }
-
-
-    function showDisconnected() {
-
-        connectionStatus.textContent =
-            "● Disconnected";
-
-        connectionStatus.style.background =
-            "#ffe8e8";
-
-        connectionStatus.style.color =
-            "#b42318";
-    }
-
-
-    function showChecking() {
-
-        connectionStatus.textContent =
-            "● Checking...";
-
-        connectionStatus.style.background =
-            "#f1f3f5";
-
-        connectionStatus.style.color =
-            "#667085";
-    }
-
-
-    // ==========================================
-    // CHECK ESP32 CONNECTION
-    // ==========================================
-
-    async function checkHardwareConnection() {
-
-        const gardenCode =
-            getGardenCode();
-
-        if (!gardenCode) {
-
-            showDisconnected();
-            return;
-        }
-
-
-        try {
-
-            const response =
-                await fetch(
-                    `/api/garden/${
-                        encodeURIComponent(gardenCode)
-                    }/status/`,
-                    {
-                        cache: "no-store"
                     }
+
+
+                    // 2. Try URL query parameter.
+
+                    const params =
+                        new URLSearchParams(
+                            window.location.search
+                        );
+
+                    const gardenFromURL =
+                        params.get("garden");
+
+                    if (gardenFromURL) {
+
+                        localStorage.setItem(
+                            "selectedGardenCode",
+                            gardenFromURL
+                        );
+
+                        return gardenFromURL;
+
+                    }
+
+
+                    // 3. Try selected garden HTML element.
+
+                    const selectedGarden =
+                        document.querySelector(
+                            "[data-garden-code].selected, " +
+                            "[data-garden-code][aria-selected='true']"
+                        );
+
+                    if (
+                        selectedGarden &&
+                        selectedGarden.dataset.gardenCode
+                    ) {
+
+                        localStorage.setItem(
+                            "selectedGardenCode",
+                            selectedGarden.dataset.gardenCode
+                        );
+
+                        return selectedGarden.dataset.gardenCode;
+
+                    }
+
+
+                    // 4. Use last selected garden.
+
+                    const storedGarden =
+                        localStorage.getItem(
+                            "selectedGardenCode"
+                        );
+
+                    if (storedGarden) {
+                        return storedGarden;
+                    }
+
+                    return null;
+
+                }
+
+
+                // ==========================================
+                // CONNECTED BADGE
+                // ==========================================
+
+                function showConnected() {
+
+                    connectionStatus.textContent =
+                        "● Connected";
+
+                    connectionStatus.style.background =
+                        "#e8fbf4";
+
+                    connectionStatus.style.color =
+                        "#00825d";
+
+                }
+
+
+                // ==========================================
+                // DISCONNECTED BADGE
+                // ==========================================
+
+                function showDisconnected() {
+
+                    connectionStatus.textContent =
+                        "● Disconnected";
+
+                    connectionStatus.style.background =
+                        "#ffe8e8";
+
+                    connectionStatus.style.color =
+                        "#b42318";
+
+                }
+
+
+                // ==========================================
+                // CHECKING BADGE
+                // ==========================================
+
+                function showChecking() {
+
+                    connectionStatus.textContent =
+                        "● Checking...";
+
+                    connectionStatus.style.background =
+                        "#f1f3f5";
+
+                    connectionStatus.style.color =
+                        "#667085";
+
+                }
+
+
+                // ==========================================
+                // CHECK ESP32 CONNECTION
+                // ==========================================
+
+                async function checkHardwareConnection() {
+
+                    const gardenCode =
+                        getGardenCode();
+
+                    if (!gardenCode) {
+
+                        showDisconnected();
+                        return;
+
+                    }
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                `/api/garden/${
+                                    encodeURIComponent(gardenCode)
+                                }/status/`,
+                                {
+                                    cache: "no-store"
+                                }
+                            );
+
+                        if (!response.ok) {
+
+                            showDisconnected();
+                            return;
+
+                        }
+
+                        const data =
+                            await response.json();
+
+                        if (
+                            data.hardware_connected === true
+                        ) {
+
+                            showConnected();
+
+                        } else {
+
+                            showDisconnected();
+
+                        }
+
+                    } catch (error) {
+
+                        console.error(
+                            "Hardware connection check failed:",
+                            error
+                        );
+
+                        showDisconnected();
+
+                    }
+
+                }
+
+
+                // ==========================================
+                // START CONNECTION CHECK
+                // ==========================================
+
+                showChecking();
+
+                checkHardwareConnection();
+
+                setInterval(
+                    checkHardwareConnection,
+                    5000
                 );
 
-
-            if (!response.ok) {
-
-                showDisconnected();
-                return;
             }
+        );
 
-
-            const data =
-                await response.json();
-
-
-            if (data.hardware_connected === true) {
-
-                showConnected();
-
-            } else {
-
-                showDisconnected();
-
-            }
-
-        }
-
-        catch (error) {
-
-            console.error(
-                "Hardware connection check failed:",
-                error
-            );
-
-            showDisconnected();
-        }
-    }
-
-
-    // ==========================================
-    // START CONNECTION CHECK
-    // ==========================================
-
-    showChecking();
-
-    checkHardwareConnection();
-
-    setInterval(
-        checkHardwareConnection,
-        5000
-    );
-
-});
-</script>
-
+    </script>
 
 </body>
 
