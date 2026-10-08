@@ -311,18 +311,22 @@ Garden Log | EzGarden
         <div class="log-card">
 
             <div class="summary-title">
-                Latest Logged Moisture
+                Current Soil Moisture
             </div>
 
             <div
                 class="summary-value"
                 id="latestMoisture"
+                style="color:
+                    {% if sensor_status == 'connected' %}
+                        #08a875
+                    {% elif sensor_status == 'no_sensor' %}
+                        #d97706
+                    {% else %}
+                        #8b98ad
+                    {% endif %};"
             >
-                {% if latest_moisture is not None %}
-                    {{ latest_moisture }}%
-                {% else %}
-                    —
-                {% endif %}
+                {{ moisture_display }}
             </div>
 
         </div>
@@ -752,10 +756,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // UPDATE MOISTURE
 
-            moistureElement.textContent =
-                data.latest_moisture !== null
-                    ? data.latest_moisture + "%"
-                    : "—";
+            
+            moistureElement.textContent = data.moisture_display;
+
+            moistureElement.style.color =
+                data.sensor_status === "connected"
+                    ? "#08a875"
+                    : data.sensor_status === "no_sensor"
+                        ? "#d97706"
+                        : "#8b98ad";
+
 
 
             // UPDATE READING COUNT

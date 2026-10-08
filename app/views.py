@@ -1000,7 +1000,7 @@ def garden_status(request, garden_code):
     # after the ESP32 is unplugged.
     # ========================================================
 
-    SENSOR_TIMEOUT_SECONDS = 15
+    SENSOR_TIMEOUT_SECONDS = 30
 
     sensor_is_fresh = False
 
@@ -1683,8 +1683,11 @@ def esp32_status(request):
     # UPDATE SOIL MOISTURE SENSOR
     # ========================================================
 
-    sensor_valid = bool(
-        data.get("sensor_valid", False)
+    sensor_valid = (
+    data.get("sensor_valid") is True
+    and isinstance(data.get("soil_moisture"), (int, float))
+    and not isinstance(data.get("soil_moisture"), bool)
+    and 0 <= data["soil_moisture"] <= 100
     )
 
     garden.sensor_valid = sensor_valid
@@ -2146,6 +2149,8 @@ def garden_log(request):
         for row in readings
     ]
 
+    sensor_display = get_garden_sensor_display(selected)
+
     # --------------------------------------------------------
     # RENDER LOG PAGE
     # --------------------------------------------------------
@@ -2164,11 +2169,11 @@ def garden_log(request):
 
             "chart_data": chart_data,
 
-            "latest_moisture": (
-                readings[-1]["moisture"]
-                if readings
-                else None
-            ),
+            "latest_moisture": sensor_display["latest_moisture"],
+            
+            "moisture_display": sensor_display["moisture_display"],
+            
+            "sensor_status": sensor_display["sensor_status"],
 
             "reading_count": len(readings),
         }
@@ -2397,17 +2402,78 @@ def garden_log_live(request):
         for item in activities
     ]
 
+    sensor_display = get_garden_sensor_display(garden)
+
+
     return JsonResponse({
         "success": True,
-        "latest_moisture": (
-            readings[-1]["moisture"]
-            if readings
-            else None
-        ),
+        "latest_moisture": sensor_display["latest_moisture"],
+
+        "moisture_display": sensor_display["moisture_display"],
+
+        "sensor_status": sensor_display["sensor_status"],
+
         "reading_count": len(readings),
+
         "chart_data": chart_data,
+
         "activities": activity_data,
+
         "updated_at": timezone.localtime().strftime(
             "%d %b %Y, %H:%M:%S"
         )
     })
+
+
+# ============================================================
+# GARDEN SENSOR DISPLAY STATUS
+# ============================================================
+
+def get_garden_sensor_display(garden):
+
+    # No garden selected
+    if garden is None:
+        return {
+            "sensor_status": "disconnected",
+            "moisture_display": "No Data",
+            "latest_moisture": None,
+        }
+
+    # Adjust to match the ESP32's actual reporting frequency.
+    ESP32_TIMEOUT_SECONDS = 30
+
+    last_update = garden.last_sensor_update
+
+    esp32_online = (
+        last_update is not None
+        and last_update >= (
+            timezone.now()
+            - timedelta(seconds=ESP32_TIMEOUT_SECONDS)
+        )
+    )
+
+    # STATE 1: ESP32 disconnected
+    if not esp32_online:
+        return {
+            "sensor_status": "disconnected",
+            "moisture_display": "No Data",
+            "latest_moisture": None,
+        }
+
+    # STATE 2: ESP32 online, sensor unavailable
+    if (
+        not garden.sensor_valid
+        or garden.soil_moisture is None
+    ):
+        return {
+            "sensor_status": "no_sensor",
+            "moisture_display": "No Sensor Detected",
+            "latest_moisture": None,
+        }
+
+    # STATE 3: ESP32 online, valid sensor reading
+    return {
+        "sensor_status": "connected",
+        "moisture_display": f"{garden.soil_moisture}%",
+        "latest_moisture": garden.soil_moisture,
+    }
