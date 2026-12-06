@@ -34,3 +34,12 @@ desktop.ini
 
 # macOS
 .DS_Store
+
+# Deployment and production files
+media/
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.bak
