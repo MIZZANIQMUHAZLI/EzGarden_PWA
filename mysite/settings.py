@@ -55,7 +55,7 @@ SECRET_KEY = os.environ.get(
 # DEBUG MODE
 # ============================================================
 
-DEBUG = not IS_RENDER
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 
 # ============================================================
@@ -65,7 +65,8 @@ DEBUG = not IS_RENDER
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "0.0.0.0",
+    "54.206.56.254",
+    "ezgarden-izzaniq.asramaku-tvmsp.com",
 ]
 
 
@@ -80,26 +81,18 @@ RENDER_EXTERNAL_HOSTNAME = os.environ.get(
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
-
-# ============================================================
-# LOCAL NETWORK ACCESS
-# ============================================================
-
-if not IS_RENDER:
-    ALLOWED_HOSTS.append("*")
-
-
 # ============================================================
 # CSRF TRUSTED ORIGINS
 # ============================================================
 
-CSRF_TRUSTED_ORIGINS = []
+CSRF_TRUSTED_ORIGINS = [
+    "https://ezgarden-izzaniq.asramaku-tvmsp.com",
+]
 
 if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(
         f"https://{RENDER_EXTERNAL_HOSTNAME}"
     )
-
 
 EZGARDEN_URL = os.environ.get("EZGARDEN_URL")
 
