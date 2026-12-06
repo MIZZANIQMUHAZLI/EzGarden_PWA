@@ -1,3 +1,4 @@
+
 """
 Django settings for EzGarden PWA.
 
@@ -6,25 +7,18 @@ EzGarden Smart Irrigation and Fertilisation System
 
 System:
 - Django PWA
+- AWS RDS MySQL
 - Local MySQL Database
-- Online PostgreSQL Database
+- Render PostgreSQL (migration backup)
 - ESP32
 - Soil Moisture Sensor
 - Irrigation System
 - Fertilisation System
 
-This settings file supports BOTH:
-
-1. LOCAL DEVELOPMENT
-   - MySQL
-   - HTTP
-   - localhost / local IPv4
-
-2. ONLINE DEPLOYMENT
-   - Render
-   - PostgreSQL
-   - HTTPS
-   - Installable PWA
+Database selection priority:
+1. AWS RDS MySQL
+2. Render PostgreSQL
+3. Local MySQL
 """
 
 from pathlib import Path
@@ -44,24 +38,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ENVIRONMENT
 # ============================================================
 
-# Render automatically provides RENDER.
-# If RENDER exists, EzGarden is running online.
-# Otherwise, it is running locally.
-
-IS_RENDER = bool(
-    os.environ.get("RENDER")
-)
+IS_RENDER = bool(os.environ.get("RENDER"))
 
 
 # ============================================================
 # SECURITY
 # ============================================================
-
-# LOCAL:
-# Uses fallback development key.
-#
-# ONLINE:
-# SECRET_KEY must be stored as a Render environment variable.
 
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
@@ -72,9 +54,6 @@ SECRET_KEY = os.environ.get(
 # ============================================================
 # DEBUG MODE
 # ============================================================
-
-# LOCAL  -> True
-# RENDER -> False
 
 DEBUG = not IS_RENDER
 
@@ -99,30 +78,14 @@ RENDER_EXTERNAL_HOSTNAME = os.environ.get(
 )
 
 if RENDER_EXTERNAL_HOSTNAME:
-
-    ALLOWED_HOSTS.append(
-        RENDER_EXTERNAL_HOSTNAME
-    )
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 
 # ============================================================
 # LOCAL NETWORK ACCESS
 # ============================================================
-#
-# During local development we allow local-network access.
-#
-# This allows:
-#
-# Laptop
-# ESP32
-# Phone
-#
-# to communicate while testing on the same Wi-Fi.
-#
-# ============================================================
 
 if not IS_RENDER:
-
     ALLOWED_HOSTS.append("*")
 
 
@@ -132,56 +95,29 @@ if not IS_RENDER:
 
 CSRF_TRUSTED_ORIGINS = []
 
-
 if RENDER_EXTERNAL_HOSTNAME:
-
     CSRF_TRUSTED_ORIGINS.append(
         f"https://{RENDER_EXTERNAL_HOSTNAME}"
     )
 
 
-# Optional custom production URL.
-#
-# Later, if you buy a domain such as:
-#
-# https://ezgarden.com
-#
-# set EZGARDEN_URL in Render.
-
-EZGARDEN_URL = os.environ.get(
-    "EZGARDEN_URL"
-)
-
+EZGARDEN_URL = os.environ.get("EZGARDEN_URL")
 
 if EZGARDEN_URL:
 
-    EZGARDEN_URL = (
-        EZGARDEN_URL
-        .strip()
-        .rstrip("/")
-    )
+    EZGARDEN_URL = EZGARDEN_URL.strip().rstrip("/")
 
-    if EZGARDEN_URL.startswith(
-        "https://"
-    ):
+    if EZGARDEN_URL.startswith("https://"):
 
-        CSRF_TRUSTED_ORIGINS.append(
-            EZGARDEN_URL
-        )
+        CSRF_TRUSTED_ORIGINS.append(EZGARDEN_URL)
 
-        custom_host = (
-            EZGARDEN_URL
-            .replace(
-                "https://",
-                ""
-            )
+        custom_host = EZGARDEN_URL.replace(
+            "https://",
+            ""
         )
 
         if custom_host not in ALLOWED_HOSTS:
-
-            ALLOWED_HOSTS.append(
-                custom_host
-            )
+            ALLOWED_HOSTS.append(custom_host)
 
 
 # ============================================================
@@ -190,8 +126,6 @@ if EZGARDEN_URL:
 
 INSTALLED_APPS = [
 
-    # Django applications
-
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -199,9 +133,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # EzGarden
-
     "app",
+
 ]
 
 
@@ -211,23 +144,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
 
-    # Security
-
     "django.middleware.security.SecurityMiddleware",
 
-    # WhiteNoise
-    #
-    # Allows Render to serve:
-    #
-    # CSS
-    # JavaScript
-    # manifest.json
-    # PWA icons
-    # static images
-
     "whitenoise.middleware.WhiteNoiseMiddleware",
-
-    # Django middleware
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
@@ -240,6 +159,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
 
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+
 ]
 
 
@@ -260,10 +180,6 @@ TEMPLATES = [
 
         "BACKEND":
             "django.template.backends.django.DjangoTemplates",
-
-        # Templates are stored inside:
-        #
-        # app/templates/app/
 
         "DIRS": [],
 
@@ -296,97 +212,136 @@ WSGI_APPLICATION = "mysite.wsgi.application"
 
 
 # ============================================================
-# DATABASE
-# ============================================================
-#
-# EzGarden automatically chooses the correct database.
-#
-# LOCAL:
-#
-#     MySQL
-#
-# ONLINE:
-#
-#     Render PostgreSQL
-#
+# DATABASE CONFIGURATION
 # ============================================================
 
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL"
-)
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+AWS_DB_HOST = os.environ.get("AWS_DB_HOST")
+
+AWS_DB_SSL_CA = os.environ.get("AWS_DB_SSL_CA")
 
 
-if DATABASE_URL:
+if AWS_DB_HOST:
 
     # ========================================================
-    # ONLINE DATABASE
+    # AWS RDS MYSQL
     # ========================================================
-    #
-    # Render provides DATABASE_URL.
-    #
+
+    AWS_MYSQL_OPTIONS = {
+        "charset": "utf8mb4",
+    }
+
+    # Enable certificate verification when the RDS CA
+    # certificate path is configured.
+
+    if AWS_DB_SSL_CA:
+        AWS_MYSQL_OPTIONS["ssl"] = {
+            "ca": AWS_DB_SSL_CA,
+        }
+
+    DATABASES = {
+
+        "default": {
+
+            "ENGINE": "django.db.backends.mysql",
+
+            "NAME": os.environ.get(
+                "AWS_DB_NAME",
+                "ezgarden"
+            ),
+
+            "USER": os.environ.get(
+                "AWS_DB_USER",
+                "admin"
+            ),
+
+            "PASSWORD": os.environ.get(
+                "AWS_DB_PASSWORD",
+                ""
+            ),
+
+            "HOST": AWS_DB_HOST,
+
+            "PORT": os.environ.get(
+                "AWS_DB_PORT",
+                "3306"
+            ),
+
+            "OPTIONS": AWS_MYSQL_OPTIONS,
+
+            "CONN_MAX_AGE": 60,
+
+            "CONN_HEALTH_CHECKS": True,
+
+        }
+
+    }
+
+
+elif DATABASE_URL:
+
+    # ========================================================
+    # RENDER POSTGRESQL
     # ========================================================
 
     DATABASES = {
-    "default": dj_database_url.config(
-        default=DATABASE_URL,
-        conn_max_age=0,
-        conn_health_checks=True,
-        ssl_require=True,
-    )
-}
+
+        "default": dj_database_url.config(
+
+            default=DATABASE_URL,
+
+            conn_max_age=0,
+
+            conn_health_checks=True,
+
+            ssl_require=True,
+
+        )
+
+    }
 
 
 else:
 
     # ========================================================
-    # LOCAL DATABASE
-    # ========================================================
-    #
-    # Keeps your existing MySQL database.
-    #
+    # LOCAL MYSQL
     # ========================================================
 
     DATABASES = {
 
         "default": {
 
-            "ENGINE":
-                "django.db.backends.mysql",
+            "ENGINE": "django.db.backends.mysql",
 
-            "NAME":
-                os.environ.get(
-                    "MYSQL_DATABASE",
-                    "ezgarden_db"
-                ),
+            "NAME": os.environ.get(
+                "MYSQL_DATABASE",
+                "ezgarden_db"
+            ),
 
-            "USER":
-                os.environ.get(
-                    "MYSQL_USER",
-                    "root"
-                ),
+            "USER": os.environ.get(
+                "MYSQL_USER",
+                "root"
+            ),
 
-            "PASSWORD":
-                os.environ.get(
-                    "MYSQL_PASSWORD",
-                    ""
-                ),
+            "PASSWORD": os.environ.get(
+                "MYSQL_PASSWORD",
+                ""
+            ),
 
-            "HOST":
-                os.environ.get(
-                    "MYSQL_HOST",
-                    "127.0.0.1"
-                ),
+            "HOST": os.environ.get(
+                "MYSQL_HOST",
+                "127.0.0.1"
+            ),
 
-            "PORT":
-                os.environ.get(
-                    "MYSQL_PORT",
-                    "3306"
-                ),
+            "PORT": os.environ.get(
+                "MYSQL_PORT",
+                "3306"
+            ),
 
             "OPTIONS": {
 
-                "charset":
-                    "utf8mb4",
+                "charset": "utf8mb4",
 
             },
 
@@ -442,19 +397,6 @@ LANGUAGE_CODE = "en-us"
 # ============================================================
 # TIME ZONE
 # ============================================================
-#
-# EzGarden is used in Malaysia.
-#
-# Important for:
-#
-# - Irrigation schedules
-# - Fertilisation schedules
-# - Monthly fertilisation
-# - 3 month fertilisation
-# - 6 month fertilisation
-# - Annual fertilisation
-#
-# ============================================================
 
 TIME_ZONE = "Asia/Kuala_Lumpur"
 
@@ -466,16 +408,6 @@ USE_TZ = True
 # ============================================================
 # STATIC FILES
 # ============================================================
-#
-# Used for:
-#
-# CSS
-# JavaScript
-# manifest.json
-# PWA icons
-# images
-#
-# ============================================================
 
 STATIC_URL = "/static/"
 
@@ -486,10 +418,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # ============================================================
 # STATIC FILE STORAGE
-# ============================================================
-#
-# WhiteNoise handles production static files.
-#
 # ============================================================
 
 STORAGES = {
@@ -544,35 +472,17 @@ LOGOUT_REDIRECT_URL = "/login/"
 # SESSION SETTINGS
 # ============================================================
 
-# Keep user logged in after closing browser.
-
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-
-
-# Session lifetime = 14 days
 
 SESSION_COOKIE_AGE = (
     60 * 60 * 24 * 14
 )
-
-
-# Update session activity.
 
 SESSION_SAVE_EVERY_REQUEST = True
 
 
 # ============================================================
 # COOKIE / HTTPS SETTINGS
-# ============================================================
-#
-# LOCAL:
-#
-# HTTP is allowed.
-#
-# ONLINE:
-#
-# HTTPS is required.
-#
 # ============================================================
 
 if IS_RENDER:
@@ -583,14 +493,10 @@ if IS_RENDER:
 
     SECURE_SSL_REDIRECT = True
 
-    # Render terminates HTTPS at its proxy.
-    # This tells Django the original request was HTTPS.
-
     SECURE_PROXY_SSL_HEADER = (
         "HTTP_X_FORWARDED_PROTO",
         "https"
     )
-
 
 else:
 
@@ -615,7 +521,6 @@ if IS_RENDER:
 
     SECURE_HSTS_PRELOAD = True
 
-
 else:
 
     SECURE_HSTS_SECONDS = 0
@@ -637,18 +542,10 @@ SECURE_REFERRER_POLICY = (
 # ============================================================
 # CSRF SETTINGS
 # ============================================================
-#
-# Browser/PWA requests:
-#
-# Django CSRF protection remains enabled.
-#
-# ESP32:
-#
-# Your ESP32 API endpoints can continue using
-# @csrf_exempt because ESP32 does not use Django's
-# browser CSRF cookie system.
-#
-# ============================================================
+
+# Django browser CSRF protection remains enabled.
+# ESP32 API endpoints can continue using @csrf_exempt
+# where required by your existing API implementation.
 
 
 # ============================================================
@@ -670,10 +567,6 @@ FILE_UPLOAD_PERMISSIONS = 0o644
 # ============================================================
 # EMAIL
 # ============================================================
-#
-# EzGarden currently does not require outgoing email.
-#
-# ============================================================
 
 EMAIL_BACKEND = (
     "django.core.mail.backends.console.EmailBackend"
@@ -682,22 +575,6 @@ EMAIL_BACKEND = (
 
 # ============================================================
 # LOGGING
-# ============================================================
-#
-# Useful for checking:
-#
-# PWA
-#   ↓
-# Django
-#   ↓
-# Database
-#
-# and
-#
-# ESP32
-#   ↓
-# Django API
-#
 # ============================================================
 
 LOGGING = {
@@ -710,8 +587,7 @@ LOGGING = {
 
         "console": {
 
-            "class":
-                "logging.StreamHandler",
+            "class": "logging.StreamHandler",
 
         },
 
@@ -723,8 +599,7 @@ LOGGING = {
             "console"
         ],
 
-        "level":
-            "INFO",
+        "level": "INFO",
 
     },
 
@@ -736,11 +611,9 @@ LOGGING = {
                 "console"
             ],
 
-            "level":
-                "INFO",
+            "level": "INFO",
 
-            "propagate":
-                False,
+            "propagate": False,
 
         },
 
