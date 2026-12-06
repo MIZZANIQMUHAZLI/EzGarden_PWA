@@ -29,6 +29,7 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
+      
       - name: Create deployment package
         shell: bash
         run: |
@@ -43,11 +44,21 @@ jobs:
 
           echo "Checking deployment package..."
 
-          tar -tzf deployment.tar.gz | grep -q '^manage.py$'
-          tar -tzf deployment.tar.gz | grep -q '^mysite/'
+          tar -tzf deployment.tar.gz > package-list.txt
 
-          echo "Package created successfully."
+          if ! grep -Fxq "manage.py" package-list.txt; then
+            echo "ERROR: manage.py is missing from package."
+            exit 1
+          fi
+
+          if ! grep -Eq "^mysite/" package-list.txt; then
+            echo "ERROR: mysite folder is missing from package."
+            exit 1
+          fi
+
+          echo "Package created and verified successfully."
           ls -lh deployment.tar.gz
+
 
       - name: Upload deployment package to S3
         shell: bash
