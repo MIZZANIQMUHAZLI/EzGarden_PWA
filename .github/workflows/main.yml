@@ -97,7 +97,7 @@ jobs:
           cat > ssm-parameters.json <<EOF
           {
             "commands": [
-              "sudo -u ubuntu /home/ubuntu/deployments/deploy.sh ${PACKAGE_KEY}"
+              "sudo -u ubuntu /bin/bash /home/ubuntu/deployments/deploy.sh ${PACKAGE_KEY}"
             ]
           }
           EOF
