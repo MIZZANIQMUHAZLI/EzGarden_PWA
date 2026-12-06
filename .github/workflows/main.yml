@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy EzGarden to AWS EC2
+    name: Package and Upload EzGarden to S3
     runs-on: ubuntu-latest
 
     steps:
@@ -28,3 +28,47 @@ jobs:
 
       - name: Verify AWS identity
         run: aws sts get-caller-identity
+
+      - name: Create deployment package
+        shell: bash
+        run: |
+          set -e
+
+          tar -czf deployment.tar.gz \
+            app \
+            mysite \
+            manage.py \
+            requirements.txt \
+            build.sh
+
+          echo "Checking deployment package..."
+
+          tar -tzf deployment.tar.gz | grep -q '^manage.py$'
+          tar -tzf deployment.tar.gz | grep -q '^mysite/'
+
+          echo "Package created successfully."
+          ls -lh deployment.tar.gz
+
+      - name: Upload deployment package to S3
+        shell: bash
+        run: |
+          PACKAGE_KEY="releases/ezgarden-${GITHUB_SHA}.tar.gz"
+
+          aws s3 cp deployment.tar.gz \
+            "s3://ezgarden-deploy-552834326462-ap-southeast-2/${PACKAGE_KEY}" \
+            --region ap-southeast-2 \
+            --only-show-errors
+
+          echo "Uploaded package: ${PACKAGE_KEY}"
+
+      - name: Verify S3 upload
+        shell: bash
+        run: |
+          PACKAGE_KEY="releases/ezgarden-${GITHUB_SHA}.tar.gz"
+
+          aws s3api head-object \
+            --bucket ezgarden-deploy-552834326462-ap-southeast-2 \
+            --key "${PACKAGE_KEY}" \
+            --region ap-southeast-2
+
+          echo "S3 package verification successful."
